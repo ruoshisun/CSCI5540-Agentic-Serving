@@ -1,0 +1,102 @@
+%!TEX root = main.tex
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand\citepunct{,\,}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=*}
+
+\title{\vspace{-2.2em}\textbf{Revisiting LLM Serving Policies for\\
+Long-Horizon Agentic Workloads}\vspace{-0.6em}}
+\author{
+  \textbf{LAI Yuxin} (\texttt{1155271927@link.cuhk.edu.hk}) \and
+  \textbf{LIU Jinjie} (\texttt{1155269611@link.cuhk.edu.hk}) \and
+  \textbf{SEW Kin Hang} (\texttt{1155216052@link.cuhk.edu.hk}) \and
+  \textbf{SUN Ruoshi} (\texttt{1155280098@link.cuhk.edu.hk}) \and
+  \textbf{ZHENG Kangyu} (\texttt{1155281093@link.cuhk.edu.hk})
+}
+\date{2026.09.28}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\section{Problem and Motivation}
+
+Existing LLM serving systems are largely designed and evaluated around
+independent request-response workloads. Their scheduling policies must balance
+the compute-intensive prefill phase against latency-sensitive decode steps. For
+example, Sarathi-Serve uses chunked prefills and stall-free batching to improve
+the throughput-latency trade-off~\cite{agrawal2024sarathi}.
+
+Long-horizon LLM agents create a different serving workload. A single user task
+may generate a long-lived sequence of dependent LLM requests interleaved with
+tool calls. Its context grows across turns, while its KV cache may remain idle
+during tool execution and become useful again when the agent resumes. These
+properties can change the trade-offs among prefill and decode priority, request
+preemption, batching, and KV-cache retention. We therefore ask whether policies
+developed for conventional LLM workloads remain effective for long-horizon
+agentic workloads.
+
+\section{Research Questions and Scope}
+
+Our project will revisit representative LLM serving policies under agentic
+workloads. We will focus on the following questions:
+
+\begin{enumerate}
+  \item How do existing scheduling policies behave as session lifetime, context
+        length, tool-call duration, and request concurrency change?
+  \item When does retaining the KV cache of an idle agent improve performance,
+        and when does it cause memory pressure or unfairness to active requests?
+  \item Which workload characteristics expose opportunities for an
+        agent-aware scheduling or cache-management policy?
+\end{enumerate}
+
+The initial scope is scheduling within an LLM serving system, including
+prefill/decode prioritization and KV-cache management. We may narrow the scope
+after characterizing the workloads and reproducing the selected baselines.
+
+\section{Proposed Methodology}
+
+We plan to reproduce representative serving policies in an open-source LLM
+serving framework and evaluate them using both controlled synthetic traces and
+traces derived from agent executions. The synthetic workload generator will
+allow us to vary context growth, output length, think/tool time, session depth,
+and arrival rate independently. This controlled setup will help attribute an
+observed performance change to a specific agentic workload property.
+
+We will first establish that our implementation reproduces the qualitative
+behavior reported by the baseline systems on their original workloads. We will
+then replay the agentic workloads without changing the policies. Based on the
+resulting bottlenecks, we will investigate a focused optimization, such as an
+agent-aware priority rule or a session-aware KV-cache retention policy.
+
+\section{Evaluation Plan}
+
+We will compare the selected policies across workload intensity and available
+KV-cache capacity. The primary metrics will include end-to-end task completion
+time, time to first token, time per output token, throughput, and tail latency.
+We will additionally measure GPU utilization, KV-cache hit/eviction behavior,
+preemption or recomputation overhead, and fairness across concurrent sessions.
+For any proposed optimization, we will compare against the reproduced baselines
+and use ablation experiments to identify where its benefit comes from.
+
+\section{Expected Outcome}
+
+At minimum, the project will provide a reproducible characterization of how
+existing serving policies behave under long-horizon agentic workloads and
+identify their failure modes. If the characterization reveals a tractable
+bottleneck, we will implement and evaluate a targeted policy improvement.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
