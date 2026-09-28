@@ -11,9 +11,5 @@
 *.synctex.gz
 *.toc
 
-# Generated submission file
-main.pdf
-proposal.pdf
-
 # Editor and OS files
 .DS_Store

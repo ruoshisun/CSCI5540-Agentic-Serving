@@ -14,89 +14,164 @@
 \setlength{\parskip}{3pt}
 \setlist{nosep,leftmargin=*}
 
-\title{\vspace{-2.2em}\textbf{Revisiting LLM Serving Policies for\\
+\title{\vspace{-2.2em}\textbf{Revisiting Intra-Engine Scheduling for\\
 Long-Horizon Agentic Workloads}\vspace{-0.6em}}
 \author{
-  \textbf{LAI Yuxin} (\texttt{1155271927@link.cuhk.edu.hk}) \and
-  \textbf{LIU Jinjie} (\texttt{1155269611@link.cuhk.edu.hk}) \and
-  \textbf{SEW Kin Hang} (\texttt{1155216052@link.cuhk.edu.hk}) \and
-  \textbf{SUN Ruoshi} (\texttt{1155280098@link.cuhk.edu.hk}) \and
-  \textbf{ZHENG Kangyu} (\texttt{1155281093@link.cuhk.edu.hk})
+  \textbf{LAI Yuxin}\quad
+  \textbf{LIU Jinjie}\quad
+  \textbf{SEW Kin Hang}\quad
+  \textbf{SUN Ruoshi}\quad
+  \textbf{ZHENG Kangyu}\\[-0.1em]
+  \texttt{\{1155271927,1155269611,1155216052,1155280098,1155281093\}@link.cuhk.edu.hk}
 }
-\date{2026.09.28}
+\date{}
 
 \begin{document}
 \maketitle
 \vspace{-2.2em}
 
-\section{Problem and Motivation}
+\section{Motivation and Problem Statement}
 
-Existing LLM serving systems are largely designed and evaluated around
-independent request-response workloads. Their scheduling policies must balance
-the compute-intensive prefill phase against latency-sensitive decode steps. For
-example, Sarathi-Serve uses chunked prefills and stall-free batching to improve
-the throughput-latency trade-off~\cite{agrawal2024sarathi}.
+LLM applications increasingly take the form of agents that solve a task through
+repeated model invocations and interactions with an external environment.
+TraceLab's study of approximately 4,300 real Claude Code and Codex sessions
+shows that coding-agent workloads contain long autonomous loops, growing
+contexts, short outputs, and highly variable tool delays~\cite{zhu2026tracelab}.
+One user task consequently expands into a long-lived chain of dependent LLM
+calls. A delay in one call blocks every downstream action, so queueing delays
+accumulate along the chain. The serving system therefore determines not only
+how quickly individual tokens are generated, but also how quickly complete
+agent tasks make progress and how many such tasks the infrastructure can
+sustain.
 
-Long-horizon LLM agents create a different serving workload. A single user task
-may generate a long-lived sequence of dependent LLM requests interleaved with
-tool calls. Its context grows across turns, while its KV cache may remain idle
-during tool execution and become useful again when the agent resumes. These
-properties can change the trade-offs among prefill and decode priority, request
-preemption, batching, and KV-cache retention. We therefore ask whether policies
-developed for conventional LLM workloads remain effective for long-horizon
-agentic workloads.
+Existing high-performance LLM serving systems are primarily organized around
+individual requests. Systems such as vLLM combine iteration-level batching
+with paged KV-cache management to improve utilization~\cite{kwon2023vllm},
+while Sarathi-Serve coordinates chunked prefills with decode iterations to
+reduce prefill interference~\cite{agrawal2024sarathi}. These techniques address
+a fundamental prefill--decode trade-off, but the scheduler still treats each
+call as the unit of admission and priority. That abstraction matches workloads
+in which completing one request is the user-visible objective. For an agent,
+however, the objective is the completion of an entire session whose calls are
+dependent, whose context grows over time, and whose earlier calls have already
+consumed GPU service. Optimizing request-level latency can consequently differ
+from optimizing end-to-end agent progress.
 
-\section{Research Questions and Scope}
+TraceLab supplies realistic workload data but does not provide a controlled
+comparison of request-local and session-aware intra-engine policies.
+Program-aware systems such as Agentix show that exposing inter-request
+dependencies and cumulative service can substantially improve agent
+serving~\cite{luo2026agentix}. Adopting this abstraction, however, requires
+additional metadata and changes the scheduler's fairness semantics, whereas
+request-local schedulers require no state across calls. It is therefore
+important to identify when session awareness is justified. Accordingly, we
+ask:
 
-Our project will revisit representative LLM serving policies under agentic
-workloads. We will focus on the following questions:
+\begin{quote}
+\textbf{How does the choice between request-local and session-aware intra-engine
+scheduling affect end-to-end completion time and token-level latency for
+long-horizon agents with dependent calls and growing contexts?}
+\end{quote}
 
-\begin{enumerate}
-  \item How do existing scheduling policies behave as session lifetime, context
-        length, tool-call duration, and request concurrency change?
-  \item When does retaining the KV cache of an idle agent improve performance,
-        and when does it cause memory pressure or unfairness to active requests?
-  \item Which workload characteristics expose opportunities for an
-        agent-aware scheduling or cache-management policy?
-\end{enumerate}
+We answer this question through a controlled comparison in a common serving
+stack. We focus on priority decisions within one logical LLM engine and hold
+request placement fixed. Cross-instance routing---including session affinity,
+load balancing, and KV-cache placement or transfer---and changes to the
+model-parallel configuration are outside the core scope. We hold chunked
+prefill and memory management fixed so that the study isolates scheduling
+priority.
 
-The initial scope is scheduling within an LLM serving system, including
-prefill/decode prioritization and KV-cache management. We may narrow the scope
-after characterizing the workloads and reproducing the selected baselines.
+\section{Related Work and Workloads}
 
+vLLM provides the serving substrate and efficient paged KV-cache
+management~\cite{kwon2023vllm}. Sarathi-Serve motivates our chunked-prefill
+configuration~\cite{agrawal2024sarathi}, while FastServe uses a request-level
+Multi-Level Feedback Queue (MLFQ) with token-granular
+preemption~\cite{wu2026fastserve}. These policies prioritize work within a
+serving engine. At the routing layer, SMetric uses
+session locality to balance load and KV-cache reuse across model
+instances~\cite{wang2026smetric}. Our study fixes placement to one engine and
+examines priority among ready calls. Agentix introduces Program-Level Attained
+Service (PLAS) for single-threaded agent programs~\cite{luo2026agentix}.
+PLAS assigns each arriving call the cumulative model-execution time consumed by
+its program's completed calls; a call from a program with less attained service
+receives higher priority. We map each TraceLab session to one such program and
+compare this session-aware rule with the request-local baselines under the same
+model, hardware, and workload.
+
+TraceLab is our primary workload. Its released, sanitized trace records session
+membership and order, prefix and appended input lengths, output lengths,
+timestamps, and tool or user delays~\cite{zhu2026tracelab}. This makes it more
+suitable for serving experiments than task-centric agent benchmarks because it
+preserves the timing and dependency structure needed to evaluate serving
+policies.
+
+\newpage
 \section{Proposed Methodology}
 
-We plan to reproduce representative serving policies in an open-source LLM
-serving framework and evaluate them using both controlled synthetic traces and
-traces derived from agent executions. The synthetic workload generator will
-allow us to vary context growth, output length, think/tool time, session depth,
-and arrival rate independently. This controlled setup will help attribute an
-observed performance change to a specific agentic workload property.
+We will implement the experiment in vLLM and compare three practical policies
+and two clairvoyant references. Every policy uses the same chunked-prefill and
+memory configuration:
 
-We will first establish that our implementation reproduces the qualitative
-behavior reported by the baseline systems on their original workloads. We will
-then replay the agentic workloads without changing the policies. Based on the
-resulting bottlenecks, we will investigate a focused optimization, such as an
-agent-aware priority rule or a session-aware KV-cache retention policy.
+\begin{enumerate}
+  \item \textbf{Request FCFS:} orders ready calls by their release time;
+  \item \textbf{Request MLFQ:} uses FastServe-style skip-join queues based on
+        input length and demotes a call as it consumes service;
+  \item \textbf{Session PLAS:} carries attained service across completed calls
+        in a session and prioritizes the ready session with the least cumulative
+        model-execution time;
+  \item \textbf{Oracle request SRPT:} prioritizes the call with the least
+        remaining model service; and
+  \item \textbf{Oracle session SRPT:} prioritizes the ready session with the
+        least total model service across its current and future calls.
+\end{enumerate}
 
-\section{Evaluation Plan}
+FCFS, MLFQ, and PLAS require no future output lengths. The two SRPT references
+use isolated service profiles and the complete trace. They are neither
+deployable online nor formal bounds, but estimate the value of perfect size
+information. Our PLAS configuration reproduces Agentix's core rule for linear
+sessions but omits its multi-engine routing and ATLAS policy for parallel
+program graphs.
 
-We will compare the selected policies across workload intensity and available
-KV-cache capacity. The primary metrics will include end-to-end task completion
-time, time to first token, time per output token, throughput, and tail latency.
-We will additionally measure GPU utilization, KV-cache hit/eviction behavior,
-preemption or recomputation overhead, and fairness across concurrent sessions.
-For any proposed optimization, we will compare against the reproduced baselines
-and use ablation experiments to identify where its benefit comes from.
+We will build a lightweight closed-loop replayer for a stratified subset of the
+released TraceLab trace. Each session preserves its round order, start time,
+prefix and appended input lengths, target output lengths, and inter-round
+delays. Synthetic per-session token sequences preserve lengths and within-session
+prefix reuse; cross-session sharing cannot be recovered because the sanitized
+trace lacks content identity. Each round is released only after its predecessor
+and recorded delay complete. This makes runs comparable without private prompts
+or nondeterministic agent decisions. We will report the selection criteria,
+retain only sessions that fit the model's context limit, and derive controlled
+variants that scale session depth, context growth, and arrival rate while
+preserving the dependency structure.
 
-\section{Expected Outcome}
+To keep the study tractable, the core evaluation serves one open 7B--8B
+instruction-tuned model with one logical engine backed by one or two GPUs of
+roughly A800-class capability, depending on availability. We will test a small
+number of low- and high-load settings. All runs will use the same hardware
+allocation, parallelism, chunking, and memory configuration.
 
-At minimum, the project will provide a reproducible characterization of how
-existing serving policies behave under long-horizon agentic workloads and
-identify their failure modes. If the characterization reveals a tractable
-bottleneck, we will implement and evaluate a targeted policy improvement.
+\section{Evaluation and Expected Outcome}
 
-\bibliographystyle{plain}
+The primary metrics are median and 95th-percentile end-to-end agent-session
+completion time, measured from session release to final-call completion. We
+also report per-call time to first token (TTFT) and time per output token
+(TPOT), request and session throughput, normalized session slowdown
+(completion time relative to isolated
+execution), and Jain's fairness index over inverse normalized slowdown. Results
+will be grouped by session depth and context length to identify the workload
+regimes in which session-aware intra-engine scheduling changes the outcome.
+
+The expected contribution is a reproducible, controlled characterization of
+how scheduling granularity affects long-horizon agent serving. By comparing
+the five policies across session depth, context growth, and offered load, the
+study quantifies the trade-offs among session completion time, token-level
+latency, throughput, and fairness, and identifies the workload regimes in
+which session-aware attained service materially changes system behavior.
+
+{\small
+\bibliographystyle{unsrt}
 \bibliography{references}
+}
 
 \end{document}
