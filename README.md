@@ -31,3 +31,39 @@ Remove generated build files with:
 ```bash
 latexmk -c main.tex
 ```
+
+## TraceLab replay handoff
+
+The reproducible local pipeline lives in `scripts/`; the generated 128K,
+32-session workload and its provenance manifest live in `workloads/`. Large
+upstream data, Python environments, and Rust build products are intentionally
+not committed.
+
+Clone the exact TraceLab revision used for the current results:
+
+```bash
+git clone https://github.com/uw-syfi/TraceLab.git external/TraceLab
+git -C external/TraceLab checkout 5c6550b0d08beff983e9159fe2575e7a2334c8c1
+cd external/TraceLab
+uv sync
+curl -L --fail -o trace/syfi_coding_trace.duckdb \
+  https://github.com/uw-syfi/TraceLab/releases/download/v0.0.1/syfi_coding_trace.duckdb
+cargo build --release --locked --manifest-path replay/Cargo.toml
+cd ../..
+```
+
+Verify the committed workload and local tools without a GPU or mock server:
+
+```bash
+python3 scripts/validate_replay_workload.py \
+  --trace workloads/tracelab_128k_32s_seed0.csv \
+  --manifest workloads/tracelab_128k_32s_seed0.manifest.json \
+  --max-model-len 131072
+
+PYTHONPYCACHEPREFIX=/tmp/tracelab-pycache \
+  python3 -m unittest discover -s tests -v
+```
+
+The current findings, experiment rationale, metric definitions, and GPU-run
+handoff are documented in `tracelab_workload_analysis.md` and
+`fcfs_replay_dry_run.md`.

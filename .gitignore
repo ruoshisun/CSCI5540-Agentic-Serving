@@ -13,3 +13,9 @@
 
 # Editor and OS files
 .DS_Store
+
+# Reproducible external dependency; clone the pinned revision from README.md
+external/TraceLab/
+
+# GPU replay logs can be large; commit only derived summaries deliberately
+results/*.jsonl

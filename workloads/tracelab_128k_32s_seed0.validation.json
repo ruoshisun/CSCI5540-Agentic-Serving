@@ -1,0 +1,25 @@
+{
+  "compaction_events": 625,
+  "errors": [],
+  "manifest_checks": {
+    "actual_sha256": "ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a",
+    "expected_sha256": "ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a",
+    "max_model_len_matches": true,
+    "round_count_matches": true,
+    "session_count_matches": true,
+    "sha256_matches": true
+  },
+  "max_model_len": 131072,
+  "max_prompt_len": 130105,
+  "max_total_len": 130511,
+  "overflow_rounds": 0,
+  "prefix_extension_events": 2,
+  "rounds": 659,
+  "sessions": 32,
+  "trace": "workloads/tracelab_128k_32s_seed0.csv",
+  "trace_sha256": "ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a",
+  "valid": true,
+  "warnings": [
+    "2 transitions have prefix_len larger than the prior visible full context; the runner will synthesize the missing prefix tokens"
+  ]
+}
