@@ -1,0 +1,34 @@
+{
+  "mlfq_initial": {
+    "a": 0,
+    "b": 2
+  },
+  "mlfq_after_a_10ms": 1,
+  "mlfq_after_a_another_20ms": {
+    "a": 2,
+    "b": 2,
+    "winner": "b"
+  },
+  "mlfq_after_tool_wait": {
+    "session_a_service_ms": 100.0,
+    "a_level": 0,
+    "b_level": 0,
+    "winner": "a1"
+  },
+  "plas_after_tool_wait": {
+    "session_a_service_ms": 100.0,
+    "a_level": 3,
+    "b_level": 0,
+    "winner": "b0"
+  },
+  "old_plas_heavy_session_waiting_60s": {
+    "level_before": 13,
+    "level_after": 0,
+    "service_ms": 100000.0
+  },
+  "new_plas_heavy_session_waiting_60s": {
+    "level_before": 13,
+    "level_after": 13,
+    "service_ms": 100000.0
+  }
+}

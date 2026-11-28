@@ -1,0 +1,106 @@
+{
+  "by_context": {
+    "ctx_0_25": {
+      "completed_sessions": 8,
+      "jct_from_release_ms": {
+        "count": 8,
+        "max": 23254.860639572144,
+        "mean": 20628.4741461277,
+        "p50": 21317.665934562683,
+        "p95": 23115.168857574463
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 8
+    }
+  },
+  "by_depth": {
+    "short_1_4": {
+      "completed_sessions": 8,
+      "jct_from_release_ms": {
+        "count": 8,
+        "max": 23254.860639572144,
+        "mean": 20628.4741461277,
+        "p50": 21317.665934562683,
+        "p95": 23115.168857574463
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 8
+    }
+  },
+  "input_log": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/offload-all-gpu0-20261129-02/validation_mlfq/replay.jsonl",
+  "isolated_reference_log": null,
+  "manifest": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/offload-all-gpu0-20261129-02/validation-workloads/decode_pressure.manifest.json",
+  "max_model_len": 131072,
+  "requests": {
+    "failed": 0,
+    "observed": 16,
+    "successful": 16,
+    "total_duration_ms": {
+      "count": 16,
+      "max": 21116.649004630744,
+      "mean": 9813.100454804953,
+      "p50": 9311.758787371218,
+      "p95": 21098.789408337325
+    },
+    "tpot_ms": {
+      "count": 16,
+      "max": 105.5249270472315,
+      "mean": 54.924372419917276,
+      "p50": 57.63955155350999,
+      "p95": 86.23482019815461
+    },
+    "ttft_ms": {
+      "count": 16,
+      "max": 766.4333740249276,
+      "mean": 399.92689568316564,
+      "p50": 373.7610746175051,
+      "p95": 758.817637572065
+    }
+  },
+  "run_duration_seconds": 23.534860610961914,
+  "run_origin_timestamp": 1795890342.60552,
+  "sessions": {
+    "active_duration_ms": {
+      "count": 8,
+      "max": 23254.168033599854,
+      "mean": 20627.24396586418,
+      "p50": 21317.272901535034,
+      "p95": 23114.718663692474
+    },
+    "completed": 8,
+    "incomplete": 0,
+    "jain_fairness_inverse_slowdown": null,
+    "jct_from_release_ms": {
+      "count": 8,
+      "max": 23254.860639572144,
+      "mean": 20628.4741461277,
+      "p50": 21317.665934562683,
+      "p95": 23115.168857574463
+    },
+    "normalized_slowdown": {
+      "count": 0,
+      "max": null,
+      "mean": null,
+      "p50": null,
+      "p95": null
+    },
+    "observed": 8
+  },
+  "throughput": {
+    "output_tokens_per_second": 97.89732933140287,
+    "requests_per_second": 0.6798425648014088,
+    "sessions_per_second": 0.3399212824007044
+  }
+}

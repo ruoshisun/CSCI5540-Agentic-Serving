@@ -1,0 +1,40 @@
+{
+  "batch_tokens": 4096,
+  "blocking_regression_only": false,
+  "blocking_regression_policy": "mlfq",
+  "chunk_tokens": 2048,
+  "cpu_kv_gib": 64,
+  "enforce_eager": true,
+  "fixed_scheduler_config": "results/overnight-gpu0-20261127-09/scheduler.json",
+  "flashinfer_sampler": false,
+  "gpu_kv_gib": 48,
+  "max_model_len": 131072,
+  "max_seqs": 4,
+  "model": "/mnt/data2/rssun/cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659",
+  "offload_comparison": true,
+  "offload_mode": "all",
+  "output": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/offload-all-gpu0-20261129-02",
+  "policies": [
+    "fcfs",
+    "mlfq",
+    "plas"
+  ],
+  "policy_timeout": 10800,
+  "policy_wait_scale": 1,
+  "port": 18080,
+  "profile_timeout": 21600,
+  "profile_wait_scale": 0,
+  "resume_from": null,
+  "reuse_policies": [
+    "fcfs"
+  ],
+  "reuse_unicode_validation": null,
+  "service_clock": "engine_step_wall_ms",
+  "smoke_only": false,
+  "startup_timeout": 1200,
+  "telemetry": "aggregate",
+  "validation_only": false,
+  "validation_override_reason": null,
+  "validation_receipt": null,
+  "wait_scale": 1
+}

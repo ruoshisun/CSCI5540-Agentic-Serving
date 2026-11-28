@@ -1,0 +1,151 @@
+{
+  "method": {
+    "source": "server.log: KV Transfer metrics, vLLM KVConnectorLogging.log resets after each interval",
+    "units": "payload GiB = bytes / 2**30; durations are summed operation seconds",
+    "coverage": "logged histogram count / scheduler metadata job count; tail logs can be incomplete",
+    "caveat": "copy durations may overlap model execution and each other; never add to recompute windows to claim a total wall penalty",
+    "occupancy_caveat": "CPU_CACHE_USAGE_PERC excludes idle evictable retained blocks in this local CPUOffloadingManager; it is not total cache residency"
+  },
+  "policies": {
+    "fcfs": {
+      "load_GiB": 712.669921875,
+      "store_GiB": 923.94921875,
+      "load_operation_seconds": 30.68261023622751,
+      "store_operation_seconds": 50.56011134642363,
+      "load_job_coverage": 1.0,
+      "store_job_coverage": 0.9950592885375494,
+      "logged_interval_sums": {
+        "kv_offload_store_bytes": 992082919424.0,
+        "kv_offload_store_time": 50.56011134642363,
+        "kv_offload_store_size_count": 4028.0,
+        "kv_offload_store_size_sum": 992082919424.0,
+        "kv_offload_cpu_allocation_size_count": 4025.0,
+        "kv_offload_cpu_allocation_size_sum": 472678.0,
+        "kv_offload_lookup_sync_delay_seconds_count": 673.0,
+        "kv_offload_lookup_sync_delay_seconds_sum": 0.30910537019371986,
+        "kv_offload_load_bytes": 765223501824.0,
+        "kv_offload_load_time": 30.68261023622751,
+        "kv_offload_load_size_count": 243.0,
+        "kv_offload_load_size_sum": 765223501824.0
+      },
+      "metric_lines": 443,
+      "max_gauges": {
+        "kv_offload_cpu_cache_usage_perc": 0.092681884765625,
+        "kv_offload_cpu_cache_write_usage_perc": 0.01171875,
+        "kv_offload_cpu_cache_read_usage_perc": 0.092681884765625
+      }
+    },
+    "mlfq": {
+      "load_GiB": 3971.86328125,
+      "store_GiB": 552.08984375,
+      "load_operation_seconds": 172.03316859123115,
+      "store_operation_seconds": 31.35800393021853,
+      "load_job_coverage": 1.0,
+      "store_job_coverage": 0.9920697858842189,
+      "logged_interval_sums": {
+        "kv_offload_lookup_sync_delay_seconds_count": 70905.0,
+        "kv_offload_lookup_sync_delay_seconds_sum": 73.95652597304434,
+        "kv_offload_store_bytes": 592801955840.0,
+        "kv_offload_store_time": 31.35800393021853,
+        "kv_offload_store_size_count": 2502.0,
+        "kv_offload_store_size_sum": 592801955840.0,
+        "kv_offload_cpu_allocation_size_count": 2499.0,
+        "kv_offload_cpu_allocation_size_sum": 282286.0,
+        "kv_offload_load_bytes": 4264755724288.0,
+        "kv_offload_load_time": 172.03316859123115,
+        "kv_offload_load_size_count": 841.0,
+        "kv_offload_load_size_sum": 4264755724288.0
+      },
+      "metric_lines": 582,
+      "max_gauges": {
+        "kv_offload_cpu_cache_usage_perc": 0.17047119140625,
+        "kv_offload_cpu_cache_write_usage_perc": 0.00787353515625,
+        "kv_offload_cpu_cache_read_usage_perc": 0.17047119140625
+      }
+    },
+    "plas": {
+      "load_GiB": 1399.197265625,
+      "store_GiB": 547.046875,
+      "load_operation_seconds": 60.990271947741526,
+      "store_operation_seconds": 30.97618722765144,
+      "load_job_coverage": 1.0,
+      "store_job_coverage": 1.0,
+      "logged_interval_sums": {
+        "kv_offload_lookup_sync_delay_seconds_count": 77922.0,
+        "kv_offload_lookup_sync_delay_seconds_sum": 93.31344124954194,
+        "kv_offload_cpu_allocation_size_count": 2459.0,
+        "kv_offload_cpu_allocation_size_sum": 280088.0,
+        "kv_offload_store_bytes": 587387109376.0,
+        "kv_offload_store_time": 30.97618722765144,
+        "kv_offload_store_size_count": 2459.0,
+        "kv_offload_store_size_sum": 587387109376.0,
+        "kv_offload_load_bytes": 1502376624128.0,
+        "kv_offload_load_time": 60.990271947741526,
+        "kv_offload_load_size_count": 367.0,
+        "kv_offload_load_size_sum": 1502376624128.0
+      },
+      "metric_lines": 483,
+      "max_gauges": {
+        "kv_offload_cpu_cache_usage_perc": 0.021270751953125,
+        "kv_offload_cpu_cache_write_usage_perc": 0.014404296875,
+        "kv_offload_cpu_cache_read_usage_perc": 0.021270751953125
+      }
+    },
+    "request_srpt": {
+      "load_GiB": 122.08203125,
+      "store_GiB": 511.337890625,
+      "load_operation_seconds": 5.4427519431114195,
+      "store_operation_seconds": 27.47899443034828,
+      "load_job_coverage": 1.0,
+      "store_job_coverage": 1.0,
+      "logged_interval_sums": {
+        "kv_offload_lookup_sync_delay_seconds_count": 2056.0,
+        "kv_offload_lookup_sync_delay_seconds_sum": 0.6703074164688587,
+        "kv_offload_cpu_allocation_size_count": 2360.0,
+        "kv_offload_cpu_allocation_size_sum": 261805.0,
+        "kv_offload_store_bytes": 549044879360.0,
+        "kv_offload_store_time": 27.47899443034828,
+        "kv_offload_store_size_count": 2360.0,
+        "kv_offload_store_size_sum": 549044879360.0,
+        "kv_offload_load_bytes": 131084582912.0,
+        "kv_offload_load_time": 5.4427519431114195,
+        "kv_offload_load_size_count": 38.0,
+        "kv_offload_load_size_sum": 131084582912.0
+      },
+      "metric_lines": 519,
+      "max_gauges": {
+        "kv_offload_cpu_cache_usage_perc": 0.096038818359375,
+        "kv_offload_cpu_cache_write_usage_perc": 0.01171875,
+        "kv_offload_cpu_cache_read_usage_perc": 0.090240478515625
+      }
+    },
+    "session_srpt": {
+      "load_GiB": 20.61328125,
+      "store_GiB": 441.404296875,
+      "load_operation_seconds": 0.9470685729980469,
+      "store_operation_seconds": 23.67806052778663,
+      "load_job_coverage": 1.0,
+      "store_job_coverage": 1.0,
+      "logged_interval_sums": {
+        "kv_offload_lookup_sync_delay_seconds_count": 1107.0,
+        "kv_offload_lookup_sync_delay_seconds_sum": 0.025563042610883713,
+        "kv_offload_cpu_allocation_size_count": 2149.0,
+        "kv_offload_cpu_allocation_size_sum": 225999.0,
+        "kv_offload_store_bytes": 473954254848.0,
+        "kv_offload_store_time": 23.67806052778663,
+        "kv_offload_store_size_count": 2149.0,
+        "kv_offload_store_size_sum": 473954254848.0,
+        "kv_offload_load_bytes": 22133342208.0,
+        "kv_offload_load_time": 0.9470685729980469,
+        "kv_offload_load_size_count": 4.0,
+        "kv_offload_load_size_sum": 22133342208.0
+      },
+      "metric_lines": 448,
+      "max_gauges": {
+        "kv_offload_cpu_cache_usage_perc": 0.01171875,
+        "kv_offload_cpu_cache_write_usage_perc": 0.01171875,
+        "kv_offload_cpu_cache_read_usage_perc": 0.0
+      }
+    }
+  }
+}

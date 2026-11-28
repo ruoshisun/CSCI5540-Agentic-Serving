@@ -1,0 +1,6 @@
+{
+  "base_quantum_ms": 10.0,
+  "num_levels": 10,
+  "starvation_ms": 1000.0,
+  "prefill_ms_per_token": 0.01
+}

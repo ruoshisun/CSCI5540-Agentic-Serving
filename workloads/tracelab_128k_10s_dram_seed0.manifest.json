@@ -1,0 +1,174 @@
+{
+  "limitations": "Small coverage pilot, restricted to <=32-round candidates from the existing 32 sessions; not an unbiased population sample.",
+  "output": {
+    "context_counts": {
+      "ctx_0_25": 2,
+      "ctx_25_50": 3,
+      "ctx_50_75": 2,
+      "ctx_75_100": 3
+    },
+    "depth_counts": {
+      "long_17_plus": 3,
+      "medium_5_16": 4,
+      "short_1_4": 3
+    },
+    "kv_size_assumption": "Llama-3.1-8B BF16 TP1: 128 KiB/token; these are bounds/proxies, not observed peaks.",
+    "max_arrival_time_ms": 14724.168290962036,
+    "max_single_tool_wait_ms": 10056.0,
+    "max_total_len": 121104,
+    "rounds": 119,
+    "sessions": 10,
+    "sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
+    "source_counts": {
+      "claude": 5,
+      "codex": 5
+    },
+    "sum_session_max_context_kv_gib": 81.543701171875,
+    "total_output_tokens": 44678,
+    "total_tool_wait_ms": 50575.0,
+    "visible_introduced_tokens_kv_upper_bound_gib": 111.025390625
+  },
+  "parameters": {
+    "arrival_pattern": "poisson",
+    "arrival_rate_sessions_per_second": 0.5,
+    "max_model_len": 131072,
+    "max_session_rounds": 32,
+    "num_sessions": 10,
+    "sampling": "equal_provider_context_round_robin_complete_sessions",
+    "seed": 0
+  },
+  "parent_workload_sha256": "ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a",
+  "schema": "tracelab-gpu-workload-v1",
+  "sessions": [
+    {
+      "arrival_time_ms": 0.0,
+      "compaction_events": 12,
+      "depth": 13,
+      "max_prompt_len": 37483,
+      "max_total_len": 37597,
+      "parent_arrival_time_ms": 35844.146909689174,
+      "session_id": "s00014",
+      "source": "codex",
+      "source_session_id": "694",
+      "total_output_len": 6848,
+      "total_tool_wait_ms": 7736.0
+    },
+    {
+      "arrival_time_ms": 3109.1737444599194,
+      "compaction_events": 23,
+      "depth": 24,
+      "max_prompt_len": 18414,
+      "max_total_len": 18895,
+      "parent_arrival_time_ms": 71000.12691866212,
+      "session_id": "s00025",
+      "source": "codex",
+      "source_session_id": "855",
+      "total_output_len": 5078,
+      "total_tool_wait_ms": 6.0
+    },
+    {
+      "arrival_time_ms": 3306.2957513842302,
+      "compaction_events": 21,
+      "depth": 22,
+      "max_prompt_len": 45497,
+      "max_total_len": 45846,
+      "parent_arrival_time_ms": 79632.2330104541,
+      "session_id": "s00027",
+      "source": "codex",
+      "source_session_id": "1153",
+      "total_output_len": 10896,
+      "total_tool_wait_ms": 23389.0
+    },
+    {
+      "arrival_time_ms": 3363.80980052193,
+      "compaction_events": 3,
+      "depth": 4,
+      "max_prompt_len": 69174,
+      "max_total_len": 73610,
+      "parent_arrival_time_ms": 78242.73728794511,
+      "session_id": "s00026",
+      "source": "codex",
+      "source_session_id": "772",
+      "total_output_len": 7044,
+      "total_tool_wait_ms": 7732.0
+    },
+    {
+      "arrival_time_ms": 6976.7249660017205,
+      "compaction_events": 8,
+      "depth": 9,
+      "max_prompt_len": 110810,
+      "max_total_len": 115633,
+      "parent_arrival_time_ms": 63763.04698287886,
+      "session_id": "s00023",
+      "source": "codex",
+      "source_session_id": "766",
+      "total_output_len": 9669,
+      "total_tool_wait_ms": 7218.0
+    },
+    {
+      "arrival_time_ms": 8110.695455268694,
+      "compaction_events": 0,
+      "depth": 1,
+      "max_prompt_len": 38897,
+      "max_total_len": 38920,
+      "parent_arrival_time_ms": 66481.54702307816,
+      "session_id": "s00024",
+      "source": "claude",
+      "source_session_id": "855",
+      "total_output_len": 23,
+      "total_tool_wait_ms": 0.0
+    },
+    {
+      "arrival_time_ms": 10984.019685976215,
+      "compaction_events": 12,
+      "depth": 13,
+      "max_prompt_len": 102193,
+      "max_total_len": 102196,
+      "parent_arrival_time_ms": 92704.92501429266,
+      "session_id": "s00030",
+      "source": "claude",
+      "source_session_id": "466",
+      "total_output_len": 1368,
+      "total_tool_wait_ms": 1475.0
+    },
+    {
+      "arrival_time_ms": 10988.23623437655,
+      "compaction_events": 0,
+      "depth": 1,
+      "max_prompt_len": 121103,
+      "max_total_len": 121104,
+      "parent_arrival_time_ms": 2160.697589557459,
+      "session_id": "s00003",
+      "source": "claude",
+      "source_session_id": "972",
+      "total_output_len": 1,
+      "total_tool_wait_ms": 0.0
+    },
+    {
+      "arrival_time_ms": 12167.20634567688,
+      "compaction_events": 25,
+      "depth": 26,
+      "max_prompt_len": 28977,
+      "max_total_len": 30192,
+      "parent_arrival_time_ms": 41927.46710817037,
+      "session_id": "s00015",
+      "source": "claude",
+      "source_session_id": "1522",
+      "total_output_len": 3738,
+      "total_tool_wait_ms": 1062.0
+    },
+    {
+      "arrival_time_ms": 14724.168290962036,
+      "compaction_events": 5,
+      "depth": 6,
+      "max_prompt_len": 84010,
+      "max_total_len": 84013,
+      "parent_arrival_time_ms": 87884.91714232168,
+      "session_id": "s00029",
+      "source": "claude",
+      "source_session_id": "351",
+      "total_output_len": 13,
+      "total_tool_wait_ms": 1957.0
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "mlfq_aging_1000ms_partial": {
+    "events": {
+      "engine": 1,
+      "arrive": 42,
+      "kv_transfer": 806,
+      "step": 805,
+      "preempt": 1480,
+      "finish": 18,
+      "kv_drain": 28
+    },
+    "drain_followed_by_model_work": 18,
+    "aging_ms": 1000,
+    "note": "Forced original short-aging regime; queue drain fix exercised on GPU before adjusting calibrated aging."
+  },
+  "mlfq_aging_55312ms_complete": {
+    "baseline_changed_files": [],
+    "baseline_verified_files": 14,
+    "gpu_regression": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/overnight-mlfq-blocking-fix-20261126-03",
+    "successful_rounds": 58,
+    "failed_rounds": 0,
+    "completed_sessions": 32,
+    "wall_seconds": 184.6262435913086,
+    "event_counts": {
+      "engine": 1,
+      "arrive": 58,
+      "kv_transfer": 1016,
+      "step": 1016,
+      "preempt": 111,
+      "finish": 58
+    },
+    "load_jobs": 29,
+    "store_jobs": 523,
+    "cpu_tests_passed": 52,
+    "full_659_round_mlfq_rerun": false
+  },
+  "plas_small_before_after": {
+    "cpu_tests_passed": 58,
+    "cpu_before_reproduces_wrong_preemption": true,
+    "fix": "PLAS program waiting/service ratio anti-starvation, beta=10 and calibrated minimum idle guard",
+    "gpu_regressions": {
+      "before": {
+        "sessions": 32,
+        "rounds": 58,
+        "failed": 0,
+        "replay_wall_seconds": 182.59646034240723,
+        "policy_preemptions": 194,
+        "no_progress_call_steps": 217,
+        "explicit_boosts": [],
+        "workload_sha256": "82b62a26dc655f6bb15e761eda8cea846de9fb4ce5f98d878a56e8ea7c726208"
+      },
+      "after": {
+        "sessions": 32,
+        "rounds": 58,
+        "failed": 0,
+        "replay_wall_seconds": 182.5951018333435,
+        "policy_preemptions": 194,
+        "no_progress_call_steps": 217,
+        "explicit_boosts": [
+          {
+            "event": "boost",
+            "request_id": "cmpl-9aec176279acea52-0-9adfe32d",
+            "session_id": "s00024",
+            "from_level": 8,
+            "wait_ms": 97398.29674456269,
+            "service_ms": 4589.726177044213,
+            "ratio": 21.220938458530714
+          },
+          {
+            "event": "boost",
+            "request_id": "cmpl-976dab653ff180e0-0-ba30b248",
+            "session_id": "s00026",
+            "from_level": 8,
+            "wait_ms": 99987.88778483868,
+            "service_ms": 4298.402203246951,
+            "ratio": 23.261640734622105
+          }
+        ],
+        "workload_sha256": "82b62a26dc655f6bb15e761eda8cea846de9fb4ce5f98d878a56e8ea7c726208"
+      }
+    },
+    "preserved_files_verified": 33,
+    "preserved_mismatches": [],
+    "performance_conclusion": "Short GPU regression validates completion; no measured speedup here. Full workload required to assess late-stage churn and performance."
+  },
+  "aging_comparison_notes": "MLFQ small runs 02 and 03 have identical scheduler/replayer source hashes and workload digest; supervisor differs. The 1s run was stopped manually and is incomplete, so not a completed-runtime speedup ratio.",
+  "full_plas_comparison_notes": "The old full PLAS run timed out at 350 successful rounds. Revised run completed 659. Old level-reset count is inferred and a lower bound; new boost count is explicitly logged."
+}

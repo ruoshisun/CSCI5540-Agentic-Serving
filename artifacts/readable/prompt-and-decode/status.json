@@ -1,0 +1,21 @@
+{
+  "activity": "replaying",
+  "completed": [
+    "smoke",
+    "validation_mlfq",
+    "validation_plas"
+  ],
+  "failures": [],
+  "gpu": 0,
+  "observed_rounds": 164,
+  "pid": 3197060,
+  "policy": "fcfs",
+  "replay_pid": 3200117,
+  "runtime_tmp": "/tmp/as-night-x1fz47m_",
+  "server_pid": 3199473,
+  "stage": "fcfs",
+  "stage_started_at": "2026-11-28T18:27:13.687215+00:00",
+  "started_at": "2026-11-28T18:23:47.954375+00:00",
+  "state": "running",
+  "updated_at": "2026-11-28T18:46:15.780140+00:00"
+}

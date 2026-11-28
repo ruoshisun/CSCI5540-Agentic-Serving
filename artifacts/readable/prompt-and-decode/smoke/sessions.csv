@@ -1,0 +1,2 @@
+session_id,arrival_time_ms,expected_depth,observed_rounds,successful_rounds,completed,depth_bin,context_bin,max_prompt_len,max_total_len,target_output_tokens,actual_output_tokens,tool_wait_ms,request_duration_ms_sum,first_submit_timestamp,last_complete_timestamp,jct_from_release_ms,active_duration_ms,normalized_slowdown,inverse_slowdown
+s00006,0.0,1,1,1,True,short_1_4,ctx_0_25,11857,11859,2,2,0.0,974.1287510842085,1795890296.5616512,1795890297.5357873,974.1361141204834,974.1361141204834,,

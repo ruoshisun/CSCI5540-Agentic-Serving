@@ -17,5 +17,18 @@
 # Reproducible external dependency; clone the pinned revision from README.md
 external/TraceLab/
 
-# GPU replay logs can be large; commit only derived summaries deliberately
-results/*.jsonl
+# Local Python environment and interpreter caches
+.venv/
+__pycache__/
+*.pyc
+
+# Raw experiments stay on the server; commit the verified snapshot instead.
+/results/
+/restored/
+/restored-five/
+/artifacts/objects/tmp*
+/artifacts/**/*.tmp
+
+# Host-local app/credential state
+/.aws/
+/.codex/

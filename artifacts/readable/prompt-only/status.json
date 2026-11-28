@@ -1,0 +1,31 @@
+{
+  "activity": "finished",
+  "completed": [
+    "profile",
+    "fcfs",
+    "mlfq",
+    "plas",
+    "request_srpt",
+    "session_srpt"
+  ],
+  "failures": [],
+  "finished_at": "2026-11-26T21:32:06.443687+00:00",
+  "gpu": 0,
+  "observed_rounds": 659,
+  "pid": 3106760,
+  "policy": "session_srpt",
+  "replay_pid": null,
+  "resume_from": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/overnight-gpu0-20261126-08",
+  "reused": [
+    "profile",
+    "fcfs",
+    "mlfq"
+  ],
+  "runtime_tmp": "/tmp/as-night-8ax8ysh3",
+  "server_pid": null,
+  "stage": "session_srpt",
+  "stage_started_at": "2026-11-26T20:16:06.973015+00:00",
+  "started_at": "2026-11-26T17:18:51.949367+00:00",
+  "state": "complete",
+  "updated_at": "2026-11-26T21:32:06.443697+00:00"
+}

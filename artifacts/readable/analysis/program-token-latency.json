@@ -1,0 +1,32 @@
+{
+  "fcfs": {
+    "mean_program_response_seconds_per_output_token": 5.759134386414035,
+    "median_program_response_seconds_per_output_token": 0.262931848070971,
+    "mean_excluding_tool_wait_seconds_per_output_token": 5.745306549315135,
+    "mean_sum_request_duration_seconds_per_output_token": 5.743546863523211
+  },
+  "mlfq": {
+    "mean_program_response_seconds_per_output_token": 93.51848360454572,
+    "median_program_response_seconds_per_output_token": 0.26877882357026894,
+    "mean_excluding_tool_wait_seconds_per_output_token": 93.50465576744682,
+    "mean_sum_request_duration_seconds_per_output_token": 93.50277657523648
+  },
+  "plas": {
+    "mean_program_response_seconds_per_output_token": 19.52812754317561,
+    "median_program_response_seconds_per_output_token": 0.26749856073263745,
+    "mean_excluding_tool_wait_seconds_per_output_token": 19.51429970607671,
+    "mean_sum_request_duration_seconds_per_output_token": 19.512404614094834
+  },
+  "request_srpt": {
+    "mean_program_response_seconds_per_output_token": 47.82414842166597,
+    "median_program_response_seconds_per_output_token": 0.17618771277848372,
+    "mean_excluding_tool_wait_seconds_per_output_token": 47.81032058456707,
+    "mean_sum_request_duration_seconds_per_output_token": 47.8084904326762
+  },
+  "session_srpt": {
+    "mean_program_response_seconds_per_output_token": 2.5695994410289047,
+    "median_program_response_seconds_per_output_token": 0.10507632375875117,
+    "mean_excluding_tool_wait_seconds_per_output_token": 2.5557716039300047,
+    "mean_sum_request_duration_seconds_per_output_token": 2.554029359298277
+  }
+}

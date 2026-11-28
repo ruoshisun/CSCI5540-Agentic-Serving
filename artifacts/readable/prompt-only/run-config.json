@@ -1,0 +1,36 @@
+{
+  "batch_tokens": 4096,
+  "blocking_regression_only": false,
+  "blocking_regression_policy": "mlfq",
+  "chunk_tokens": 2048,
+  "cpu_kv_gib": 64,
+  "enforce_eager": true,
+  "flashinfer_sampler": false,
+  "gpu_kv_gib": 48,
+  "max_seqs": 4,
+  "model": "/mnt/data2/rssun/cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659",
+  "output": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/overnight-gpu0-20261127-09",
+  "policies": [
+    "plas",
+    "request_srpt",
+    "session_srpt"
+  ],
+  "policy_timeout": 10800,
+  "policy_wait_scale": 1,
+  "port": 18080,
+  "profile_timeout": 21600,
+  "profile_wait_scale": 0,
+  "resume_from": "results/overnight-gpu0-20261126-08",
+  "reuse_policies": [
+    "fcfs",
+    "mlfq"
+  ],
+  "reuse_unicode_validation": null,
+  "service_clock": "engine_step_wall_ms",
+  "smoke_only": false,
+  "startup_timeout": 1200,
+  "validation_only": false,
+  "validation_override_reason": "\u6309\u7528\u6237\u6b64\u524d\u8981\u6c42\u7ee7\u7eed\u672a\u5b8c\u6210\u7684PLAS\u548c\u4e24\u79cdSRPT\uff1bPLAS\u9632\u9965\u997f\u4fee\u590d\u5df2\u901a\u8fc758\u9879CPU\u6d4b\u8bd5\u548c\u540c\u914d\u7f6e32-session/58-round GPU\u56de\u5f52\u3002\u590d\u7528profiling\u3001FCFS\u548cMLFQ\uff0c\u5b8c\u6574PLAS\u6027\u80fd\u53ca\u4e24\u79cdSRPT\u4ecd\u5f85\u672c\u6b21\u91cd\u653e\u9a8c\u8bc1\u3002",
+  "validation_receipt": null,
+  "wait_scale": 1
+}

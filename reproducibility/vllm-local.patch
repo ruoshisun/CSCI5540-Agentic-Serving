@@ -1,0 +1,231 @@
+diff --git a/vllm/distributed/kv_transfer/kv_connector/factory.py b/vllm/distributed/kv_transfer/kv_connector/factory.py
+index aad7999..279181a 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/factory.py
++++ b/vllm/distributed/kv_transfer/kv_connector/factory.py
+@@ -72,7 +72,12 @@ class KVConnectorFactory:
+         # - Co-locate with worker process
+         # - Should only be used inside the forward context & attention layer
+         # We build separately to enforce strict separation
+-        return connector_cls(config, role, kv_cache_config)
++        connector = connector_cls(config, role, kv_cache_config)
++        from vllm.distributed.kv_transfer.kv_connector.v1.kvsim_trace import (
++            maybe_wrap_connector,
++        )
++
++        return maybe_wrap_connector(connector, role)
+ 
+     @classmethod
+     def get_connector_class_by_name(
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/worker.py b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/worker.py
+index e25aec3..f2faf1e 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/worker.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/worker.py
+@@ -232,10 +232,101 @@ def _estimate_disk_offload_staging_bytes(size_list: list[int]) -> int:
+     return _align_up(data_size, _DIRECT_IO_ALIGNMENT) + _DIRECT_IO_PADDING_BYTES
+ 
+ 
++def _write_mooncake_identity(
++    *,
++    setup_hostname: str,
++    published_hostname: str | None,
++    preferred_segment: str | None,
++    te_endpoint: str | None = None,
++) -> None:
++    """Persist setup vs published TE identity for the serial profiler.
++
++    ``KVSIM_TRACE_DIR`` is the trace folder; identity is written next to
++    ``run_config.json`` (parent) and inside the trace dir.
++    """
++    payload = {
++        "setup_hostname": setup_hostname,
++        "published_hostname": published_hostname,
++        "preferred_segment": preferred_segment,
++        "te_endpoint": te_endpoint,
++        "mc_store_memcpy": os.getenv("MC_STORE_MEMCPY"),
++        "setup_published_match": (
++            published_hostname is not None and setup_hostname == published_hostname
++        ),
++        "segment_aligned": (
++            preferred_segment is not None
++            and setup_hostname == preferred_segment
++            and (te_endpoint is None or te_endpoint == preferred_segment)
++        ),
++    }
++    raw = json.dumps(payload, indent=2) + "\n"
++    dests: list[str] = []
++    trace_dir = os.environ.get("KVSIM_TRACE_DIR")
++    if trace_dir:
++        dests.append(os.path.join(trace_dir, "mooncake_identity.json"))
++        dests.append(os.path.join(os.path.dirname(trace_dir), "mooncake_identity.json"))
++    extra = os.environ.get("KVSIM_MOONCAKE_IDENTITY")
++    if extra:
++        dests.append(extra)
++    for path in dests:
++        try:
++            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
++            with open(path, "w", encoding="utf-8") as fh:
++                fh.write(raw)
++        except OSError as exc:
++            logger.warning("Failed to write Mooncake identity %s: %s", path, exc)
++
++
+ def _sum_batch_bytes(sizes: list[list[int]]) -> int:
+     return sum(sum(size) for size in sizes)
+ 
+ 
++def _replica_transport_endpoint(desc: Any) -> str | None:
++    recs = None
++    if isinstance(desc, dict):
++        recs = next(iter(desc.values()), None)
++    else:
++        recs = desc
++    obj = recs[0] if isinstance(recs, (list, tuple)) and recs else recs
++    if obj is None:
++        return None
++    getter = getattr(obj, "get_memory_descriptor", None)
++    mem = getter() if callable(getter) else None
++    buf = getattr(mem, "buffer_descriptor", mem)
++    for name in ("transport_endpoint", "transport_endpoint_"):
++        val = getattr(buf, name, None)
++        if val:
++            return str(val)
++    return None
++
++
++def _discover_transport_endpoint(store: Any) -> str | None:
++    """Learn the P2P TE address (not get_hostname(), which is the setup name)."""
++    if not hasattr(store, "batch_get_replica_desc"):
++        return None
++    n = 1 << 20
++    buf = torch.empty(n, dtype=torch.uint8, pin_memory=True)
++    key = "__kvsim_te_probe"
++    try:
++        store.register_buffer(int(buf.data_ptr()), n)
++        from mooncake.store import ReplicateConfig
++
++        rc = ReplicateConfig()
++        rc.replica_num = 1
++        store.batch_put_from_multi_buffers(
++            [key], [[int(buf.data_ptr())]], [[n]], rc
++        )
++        endpoint = _replica_transport_endpoint(store.batch_get_replica_desc([key]))
++        try:
++            store.remove(key)
++        except Exception:
++            pass
++        return endpoint
++    except Exception as exc:
++        logger.info("Mooncake TE endpoint probe skipped: %s", exc)
++        return None
++
++
+ def _get_usable_disk_offload_buffer_budget_bytes(raw_budget_bytes: int) -> int:
+     return max(1, int(raw_budget_bytes * envs.VLLM_MOONCAKE_DISK_STAGING_USABLE_RATIO))
+ 
+@@ -1319,10 +1410,43 @@ class MooncakeStoreWorker:
+             msg = "Initialize MooncakeDistributedStore failed."
+             logger.error(msg)
+             raise RuntimeError(msg)
++        published = getattr(self.store, "get_hostname", None)
++        published_name = published() if callable(published) else None
++        logger.info(
++            "Mooncake store.setup hostname=%s published=%s MC_STORE_MEMCPY=%s",
++            local_hostname,
++            published_name,
++            os.getenv("MC_STORE_MEMCPY"),
++        )
+ 
+         preferred_segment = rdma_utils.get_configured_preferred_segment(extra_config)
++        # canUseLocalMemcpy compares the full ip:port. Requester hostname,
++        # preferred_segment, and the TE listen address must be the same
++        # string. If the launcher already pinned SEGMENT, keep it — do not
++        # retarget onto a P2P-randomized TE port (that is a different process
++        # endpoint). Only discover TE when nothing was configured.
++        te_endpoint = _discover_transport_endpoint(self.store)
++        if preferred_segment is None:
++            if te_endpoint:
++                preferred_segment = te_endpoint
++            elif published_name:
++                preferred_segment = published_name
++            else:
++                preferred_segment = local_hostname
++        elif te_endpoint and te_endpoint != preferred_segment:
++            logger.warning(
++                "Mooncake TE listen %s != preferred_segment %s; "
++                "isSameProcessEndpoint needs a full ip:port match. "
++                "Keeping configured SEGMENT (do not retarget).",
++                te_endpoint,
++                preferred_segment,
++            )
+         self.preferred_segment = preferred_segment
+         self.store_replicate_config = ReplicateConfig()
++        # Leave prefer_alloc_in_same_node at the pybind default (false).
++        # true merges replicas and calls submit_batch(); 0.3.13 GET
++        # submit_batch never enters MemcpyWorkerPool. The memcpy path is
++        # per-key submit() inside batch_*_multi_buffers.
+         self.enable_group_semantics = (
+             str(extra_config.get("enable_group_semantics", "False")).strip().lower()
+             == "true"
+@@ -1338,6 +1462,12 @@ class MooncakeStoreWorker:
+             )
+         if preferred_segment is not None:
+             self.store_replicate_config.preferred_segment = preferred_segment
++        _write_mooncake_identity(
++            setup_hostname=local_hostname,
++            published_hostname=published_name,
++            preferred_segment=preferred_segment,
++            te_endpoint=te_endpoint,
++        )
+ 
+         logger.info(
+             "Mooncake mode=%s (global_segment_size=%d, local_buffer_size=%d, "
+@@ -1356,7 +1486,11 @@ class MooncakeStoreWorker:
+                     "preferred_segment; SSD tier will only see puts that "
+                     "happen to land on the owner segment."
+                 )
+-            if preferred_segment is not None:
++            if (
++                preferred_segment is not None
++                and published_name
++                and preferred_segment != published_name
++            ):
+                 logger.warning(
+                     "preferred_segment=%s with mode=embedded: rank-"
+                     "contributed segments will be idle.",
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index e4a2132..b06fcae 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -23,6 +23,7 @@ from vllm.distributed.kv_transfer.kv_connector.v1 import (
+     SupportsHMA,
+ )
+ from vllm.distributed.kv_transfer.kv_connector.v1.base import KVConnectorMetadata
++from vllm.distributed.kv_transfer.kv_connector.v1.kvsim_trace import kvsim_event
+ from vllm.distributed.kv_transfer.kv_connector.v1.metrics import KVConnectorStats
+ from vllm.logger import init_logger
+ from vllm.model_executor.layers.fused_moe.routed_experts_capturer import (
+@@ -1083,6 +1084,12 @@ class Scheduler(SchedulerInterface):
+                 if load_kv_async:
+                     # If loading async, allocate memory and put request
+                     # into the WAITING_FOR_REMOTE_KV state.
++                    kvsim_event(
++                        "request_blocked",
++                        request_id=request.request_id,
++                        num_computed_tokens=num_computed_tokens,
++                        num_external_tokens=num_external_computed_tokens,
++                    )
+                     request.status = RequestStatus.WAITING_FOR_REMOTE_KVS
+                     step_skipped_waiting.prepend_request(request)
+                     # Set num_computed_tokens even though KVs are not yet loaded.
+@@ -2774,6 +2781,11 @@ class Scheduler(SchedulerInterface):
+             if request.request_id not in self.finished_recving_kv_req_ids:
+                 return False
+             self._update_waiting_for_remote_kv(request)
++            kvsim_event(
++                "request_resumed",
++                request_id=request.request_id,
++                num_computed_tokens=request.num_computed_tokens,
++            )
+             if request.num_preemptions:
+                 request.status = RequestStatus.PREEMPTED
+             else:

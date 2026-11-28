@@ -1,0 +1,60 @@
+{
+  "calibration": {
+    "effective": {
+      "base_quantum_ms": 16.780742444097996,
+      "num_levels": 16,
+      "prefill_ms_per_token": 0.1728790098625784,
+      "starvation_ms": 55312.28720024228
+    },
+    "previous": {
+      "base_quantum_ms": 16.780742444097996,
+      "num_levels": 16,
+      "prefill_ms_per_token": 0.1728790098625784,
+      "starvation_ms": 55312.28720024228
+    },
+    "rule": "aging >= twice longest measured isolated prefill"
+  },
+  "effective_config_sha256": "9c2482fa31b0a1cbd2a45276cc3dd2518a38c93a88838a71f7a37f6464fcbbb6",
+  "file_sha256": {
+    "fcfs/client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fcfs/events.config.json": "c5a2ef8b232e1a69410180a2afb31e4bd73199fa2f8317475396e97b65353c8c",
+    "fcfs/events.jsonl": "3e52a460f2f43dd0d2c9539f04874950d8c11962a00325353d504b8ba0117f2d",
+    "fcfs/metrics.json": "dc88329212608336a5b329695cd399b885ecfa2479e52d916ff7a458fba56f0f",
+    "fcfs/replay-command.json": "f6562ebb55c95b3a1eecfe206380c80ea4a25445c0d090ca9ebfd80620141e66",
+    "fcfs/replay.jsonl": "a22595cbbaa6efc2fc3d93948d69dc49bd0304165858e6c573ae981669618753",
+    "fcfs/requests.csv": "0d02c1bb3c5b80d501e8ba67eefeee3b3989fe0063d945c514f2faf5acca8480",
+    "fcfs/server-command.json": "2650cf2b45972f6e7a2fcb2da3d771dabfc3671c9b6d454d199ceeeb84e738dd",
+    "fcfs/server.log": "839fa50e54b64ca0a78d9d67c52c4aee11510c191e0d226201c2b0333d69d313",
+    "fcfs/sessions.csv": "72133e209a6b7bb9b854c3df7d494d57626256e303a61923b9015cd3eafbe14b",
+    "isolated.profile.json": "e0505511f99f97a512b5ce16447c0d04b4731536c25d29727e56d545c8596188",
+    "mlfq/client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mlfq/events.config.json": "2524cbc7a9980c583b1ae06abd2d94f18b2da0d511de6daf1cfc9ca4728ce0dc",
+    "mlfq/events.jsonl": "59b4691e682c73fccdeec50d1624c875b2b3eb4be49ca70889333a8e99b37b49",
+    "mlfq/metrics.json": "407fe56569bad2809791e7b7dbf65f8ea1faefebeef9523819e238caa863ed50",
+    "mlfq/replay-command.json": "bc2da6fe496486a180dfd3dc66a45903143b5898e9bc5c4be4782b08ded6cdbe",
+    "mlfq/replay.jsonl": "a1e50412e8c5510fc95cba69ccc911aac3bc287ffd34faf24f660f43a2820c06",
+    "mlfq/requests.csv": "61999326f9e5e592bb45551932822f0a651cb9a2c5d7b2abe8711b25a6716c0b",
+    "mlfq/server-command.json": "24a41a1ae96ee6260dcedf102aef71a4c0345b2b45a984ac7f64a099d3c97a42",
+    "mlfq/server.log": "d679d3f765a6003692201cee308d0af7b63213ddb36bbf961e866aa1913488e3",
+    "mlfq/sessions.csv": "b751a7a982c3a76ba4f6233adbb1b31f55f3d605be387d939bd0c05a6f3151fd",
+    "profile/client.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile/events.config.json": "5e711c8426ae1468a02026ce63ae726cc994a0a7ecf7eaff3bc75b6c729624c1",
+    "profile/events.jsonl": "f455072c5605a068c74b2721ad8b5a6fcdb63876a44fbd66572667e666ed09ba",
+    "profile/metrics.json": "6358f2b176659cb680e897222fadd91e8ffed796e186dd2ba38f719b5c7ff5e4",
+    "profile/replay-command.json": "3eddd073c66eb1be9316d784b0fbcba17bf0578c9b2457582e2f9fd5d8fd73d5",
+    "profile/replay.jsonl": "9897c030a96d4a07e816487a5c7f327a4abeaaecaa54d98a38042a4bcd548d98",
+    "profile/requests.csv": "45f8984ad71229ec34979e25ef430a610562beec2b366078cbbf3be6759953de",
+    "profile/server-command.json": "faa4517ebf2f933bbea0f57b28ff0bd81bf35e4c7680cce20deb9ef4f99b1b3f",
+    "profile/server.log": "0d384e612a72a50c9fffad117657bddea00274a8afd6a414f0af7dc964f97b81",
+    "profile/sessions.csv": "e9d535b07b7a4415f28796601de5bb934110a0362e32dc0766b05738a6b70260",
+    "scheduler.json": "9c2482fa31b0a1cbd2a45276cc3dd2518a38c93a88838a71f7a37f6464fcbbb6"
+  },
+  "note": "Verified complete stages copied independently; replay/accounting unchanged. Scheduler policy fixes are recorded by source hashes; historical results retain their own events.config.json and source provenance.",
+  "reused": [
+    "profile",
+    "fcfs",
+    "mlfq"
+  ],
+  "scheduler_changed": true,
+  "source": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/overnight-gpu0-20261126-08"
+}

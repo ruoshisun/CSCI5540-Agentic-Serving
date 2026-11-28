@@ -1,0 +1,2 @@
+session_id,round_idx,request_id,status,arrival_time_ms,prompt_len,prefix_len,input_len,output_len_target,output_len_actual,submit_timestamp,post_timestamp,complete_timestamp,total_duration_ms,server_duration_ms,ttft_ms,tpot_ms,tool_wait_after_ms,server_prefix_hit_rate,error
+s00006,0,smoke:s00006:0,SUCCESS,0.0,11857,0,11857,2,2,1795890296.5616512,1795890296.5616512,1795890297.5357873,974.1287510842085,974.1361141204834,968.3442916721106,5.791822448372841,0.0,0.0,

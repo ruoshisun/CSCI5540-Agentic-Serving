@@ -1,0 +1,15 @@
+{
+  "batch_size": 4,
+  "trials": 5,
+  "steps_per_trial": 20000,
+  "microseconds_per_step": [
+    30.108527466654778,
+    30.500555550679564,
+    30.521078500896692,
+    30.07006966508925,
+    30.537633690983057
+  ],
+  "median_microseconds_per_step": 30.500555550679564,
+  "fraction_of_30ms_execution_window": 0.0010166851850226522,
+  "note": "CPU synthetic bookkeeping benchmark, not a GPU throughput comparison."
+}
