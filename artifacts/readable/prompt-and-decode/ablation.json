@@ -1,0 +1,15 @@
+{
+  "fixed_parameters": {
+    "base_quantum_ms": 16.780742444097996,
+    "num_levels": 16,
+    "prefill_ms_per_token": 0.1728790098625784,
+    "starvation_ms": 55312.28720024228
+  },
+  "fresh_server_per_policy": true,
+  "normalized_slowdown_reference": null,
+  "note": "Prior profile used only to fix policy parameters; no old-mode service/fairness reference.",
+  "offload_mode": "prompt+decode",
+  "parameter_sha256": "9c2482fa31b0a1cbd2a45276cc3dd2518a38c93a88838a71f7a37f6464fcbbb6",
+  "parameter_source": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/overnight-gpu0-20261127-09/scheduler.json",
+  "workload_sha256": "ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a"
+}

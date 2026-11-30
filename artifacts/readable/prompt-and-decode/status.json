@@ -1,21 +1,25 @@
 {
-  "activity": "replaying",
+  "activity": "finished",
   "completed": [
     "smoke",
     "validation_mlfq",
-    "validation_plas"
+    "validation_plas",
+    "fcfs",
+    "mlfq",
+    "plas"
   ],
   "failures": [],
+  "finished_at": "2026-11-28T22:49:05.366653+00:00",
   "gpu": 0,
-  "observed_rounds": 164,
+  "observed_rounds": 659,
   "pid": 3197060,
-  "policy": "fcfs",
-  "replay_pid": 3200117,
+  "policy": "plas",
+  "replay_pid": null,
   "runtime_tmp": "/tmp/as-night-x1fz47m_",
-  "server_pid": 3199473,
-  "stage": "fcfs",
-  "stage_started_at": "2026-11-28T18:27:13.687215+00:00",
+  "server_pid": null,
+  "stage": "plas",
+  "stage_started_at": "2026-11-28T21:37:04.864105+00:00",
   "started_at": "2026-11-28T18:23:47.954375+00:00",
-  "state": "running",
-  "updated_at": "2026-11-28T18:46:15.780140+00:00"
+  "state": "complete",
+  "updated_at": "2026-11-28T22:49:05.366664+00:00"
 }

@@ -1,0 +1,196 @@
+{
+  "by_context": {
+    "ctx_0_25": {
+      "completed_sessions": 2,
+      "jct_from_release_ms": {
+        "count": 2,
+        "max": 322077.3026943207,
+        "mean": 278630.6314468384,
+        "p50": 278630.6314468384,
+        "p95": 317732.63556957245
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 2
+    },
+    "ctx_25_50": {
+      "completed_sessions": 3,
+      "jct_from_release_ms": {
+        "count": 3,
+        "max": 557985.2256774902,
+        "mean": 340191.9957796733,
+        "p50": 449063.66872787476,
+        "p95": 547093.0699825287
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 3
+    },
+    "ctx_50_75": {
+      "completed_sessions": 2,
+      "jct_from_release_ms": {
+        "count": 2,
+        "max": 468962.8541469574,
+        "mean": 287493.7039613724,
+        "p50": 287493.7039613724,
+        "p95": 450815.9391283989
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 2
+    },
+    "ctx_75_100": {
+      "completed_sessions": 3,
+      "jct_from_release_ms": {
+        "count": 3,
+        "max": 543525.5799293518,
+        "mean": 314817.0204957326,
+        "p50": 250126.59645080566,
+        "p95": 514185.68158149713
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 3
+    }
+  },
+  "by_depth": {
+    "long_17_plus": {
+      "completed_sessions": 3,
+      "jct_from_release_ms": {
+        "count": 3,
+        "max": 557985.2256774902,
+        "mean": 371748.82952372235,
+        "p50": 322077.3026943207,
+        "p95": 534394.4333791733
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 3
+    },
+    "medium_5_16": {
+      "completed_sessions": 4,
+      "jct_from_release_ms": {
+        "count": 4,
+        "max": 543525.5799293518,
+        "mean": 337185.0997209549,
+        "p50": 349595.1325893402,
+        "p95": 529356.2932491302
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 4
+    },
+    "short_1_4": {
+      "completed_sessions": 3,
+      "jct_from_release_ms": {
+        "count": 3,
+        "max": 468962.8541469574,
+        "mean": 211096.2773958842,
+        "p50": 150798.8851070404,
+        "p95": 437146.45724296564
+      },
+      "normalized_slowdown": {
+        "count": 0,
+        "max": null,
+        "mean": null,
+        "p50": null,
+        "p95": null
+      },
+      "sessions": 3
+    }
+  },
+  "input_log": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/dram-sweep-gpu0-10s-20261129-01/dram_008g_mlfq/replay.jsonl",
+  "isolated_reference_log": null,
+  "manifest": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/dram-sweep-gpu0-10s-20261129-01/code/workloads/dram-sweep.manifest.json",
+  "max_model_len": 131072,
+  "requests": {
+    "failed": 0,
+    "observed": 119,
+    "successful": 119,
+    "total_duration_ms": {
+      "count": 119,
+      "max": 250034.9310003221,
+      "mean": 25595.442472870986,
+      "p50": 9340.257818810642,
+      "p95": 108777.40478096521
+    },
+    "tpot_ms": {
+      "count": 113,
+      "max": 375.76536792330444,
+      "mean": 53.88274073674618,
+      "p50": 34.087953245456234,
+      "p95": 133.88549399629943
+    },
+    "ttft_ms": {
+      "count": 119,
+      "max": 150767.4441980198,
+      "mean": 4622.186731210589,
+      "p50": 571.3689671829343,
+      "p95": 23658.399388100952
+    }
+  },
+  "run_duration_seconds": 561.2915213108063,
+  "run_origin_timestamp": 1795922860.4051769,
+  "sessions": {
+    "active_duration_ms": {
+      "count": 10,
+      "max": 557983.4020137787,
+      "mean": 309720.8540439606,
+      "p50": 286099.8021364212,
+      "p95": 551476.0396838188
+    },
+    "completed": 10,
+    "incomplete": 0,
+    "jain_fairness_inverse_slowdown": null,
+    "jct_from_release_ms": {
+      "count": 10,
+      "max": 557985.2256774902,
+      "mean": 309727.5719642639,
+      "p50": 286101.9495725632,
+      "p95": 551478.385090828
+    },
+    "normalized_slowdown": {
+      "count": 0,
+      "max": null,
+      "mean": null,
+      "p50": null,
+      "p95": null
+    },
+    "observed": 10
+  },
+  "throughput": {
+    "output_tokens_per_second": 79.59856563602048,
+    "requests_per_second": 0.21201104146753294,
+    "sessions_per_second": 0.017816053904834702
+  }
+}

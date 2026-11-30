@@ -134,7 +134,8 @@ def export(root, bundle):
 def export_readable(root, bundle, index):
     """Convenient direct views; archive objects are the authoritative snapshot."""
     base = "results/overnight-gpu0-20261127-09/"
-    ongoing = "results/offload-all-gpu0-20261129-02/"
+    full_offload = "results/offload-all-gpu0-20261129-02/"
+    sweep = "results/dram-sweep-gpu0-10s-20261129-01/"
     for name, entry in index["files"].items():
         dest = None
         if name.startswith(base) and Path(name).name in {
@@ -144,10 +145,16 @@ def export_readable(root, bundle, index):
                 dest = bundle / "readable/prompt-only" / name[len(base):]
         elif name.startswith("results/scheduler-analysis-20261129/"):
             dest = bundle / "readable/analysis" / name.split("scheduler-analysis-20261129/", 1)[1]
-        elif name.startswith(ongoing) and "/code/" not in name and Path(name).name in {
+        elif name.startswith(full_offload) and "/code/" not in name and Path(name).name in {
                 "status.json", "run-config.json", "offload-validation.json", "telemetry-microbenchmark.json",
-                "telemetry-summary.json", "metrics.json", "sessions.csv", "requests.csv", "call-costs.csv"}:
-            dest = bundle / "readable/prompt-and-decode" / name[len(ongoing):]
+                "telemetry-summary.json", "metrics.json", "sessions.csv", "requests.csv", "call-costs.csv",
+                "comparison.csv", "comparison.json", "ablation.json", "scheduler.json", "source-hashes.json"}:
+            dest = bundle / "readable/prompt-and-decode" / name[len(full_offload):]
+        elif name.startswith(sweep) and "/code/" not in name and Path(name).name in {
+                "status.json", "run-config.json", "scheduler.json", "source-hashes.json", "sweep-plan.json",
+                "sweep-comparison.csv", "sweep-comparison.json", "telemetry-summary.json", "metrics.json",
+                "sessions.csv", "requests.csv", "call-costs.csv", "workload.validation.json"}:
+            dest = bundle / "readable/dram-sweep" / name[len(sweep):]
         if dest:
             dest.parent.mkdir(parents=True, exist_ok=True)
             with gzip.open(bundle / "objects" / (entry["sha256"] + ".gz"), "rb") as source, dest.open("wb") as target:

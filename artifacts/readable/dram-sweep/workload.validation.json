@@ -1,0 +1,23 @@
+{
+  "compaction_events": 109,
+  "errors": [],
+  "manifest_checks": {
+    "actual_sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
+    "expected_sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
+    "max_model_len_matches": true,
+    "round_count_matches": true,
+    "session_count_matches": true,
+    "sha256_matches": true
+  },
+  "max_model_len": 131072,
+  "max_prompt_len": 121103,
+  "max_total_len": 121104,
+  "overflow_rounds": 0,
+  "prefix_extension_events": 0,
+  "rounds": 119,
+  "sessions": 10,
+  "trace": "results/dram-sweep-gpu0-10s-20261129-01/code/workloads/dram-sweep.csv",
+  "trace_sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
+  "valid": true,
+  "warnings": []
+}

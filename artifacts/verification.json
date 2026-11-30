@@ -1,8 +1,24 @@
 {
-  "snapshot_index": "snapshots/20261128T184629Z/index.json",
-  "index_sha256": "1689a40a145b66125d6a4cbdbd6edcbf77d2b78d9328eda6eb0ee50dbf62c8d8",
-  "verified_unique_objects": 573,
-  "verification": "Every gzip object decompressed and raw SHA-256/length checked. FCFS replay restored and reanalysed: 659 rounds / 32 sessions, identical wall and JCT summary.",
-  "archive_tests_passed": 3,
-  "snapshot_includes_live_prefixes": true
+  "snapshot_index": "snapshots/20261130T051615Z/index.json",
+  "index_sha256": "cbbf1e23c2ad83aff20bdf53d42a5ebb627de14f8efb01e362e030020d827ae0",
+  "verified_unique_objects": 712,
+  "verification": "All 712 referenced gzip objects decompressed and raw SHA-256/length checked by archive_results.py verify. Direct readable exports matched against archived SHA-256.",
+  "readable_files_matched": 129,
+  "archive_tests_passed": 4,
+  "completed_runs": {
+    "overnight-gpu0-20261127-09": {
+      "state": "complete",
+      "failures": []
+    },
+    "offload-all-gpu0-20261129-02": {
+      "state": "complete",
+      "failures": []
+    },
+    "dram-sweep-gpu0-10s-20261129-01": {
+      "state": "complete",
+      "failures": []
+    }
+  },
+  "historical_verification": "snapshots/20261128T184629Z/verification.json",
+  "snapshot_includes_historical_incomplete_runs": true
 }

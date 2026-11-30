@@ -1,0 +1,132 @@
+{
+  "capacities_gib": [
+    8,
+    32,
+    128
+  ],
+  "cells": [
+    {
+      "cpu_kv_gib": 128,
+      "name": "dram_128g_mlfq",
+      "policy": "mlfq"
+    },
+    {
+      "cpu_kv_gib": 32,
+      "name": "dram_032g_plas",
+      "policy": "plas"
+    },
+    {
+      "cpu_kv_gib": 8,
+      "name": "dram_008g_mlfq",
+      "policy": "mlfq"
+    },
+    {
+      "cpu_kv_gib": 32,
+      "name": "dram_032g_fcfs",
+      "policy": "fcfs"
+    },
+    {
+      "cpu_kv_gib": 32,
+      "name": "dram_032g_mlfq",
+      "policy": "mlfq"
+    },
+    {
+      "cpu_kv_gib": 8,
+      "name": "dram_008g_plas",
+      "policy": "plas"
+    },
+    {
+      "cpu_kv_gib": 8,
+      "name": "dram_008g_fcfs",
+      "policy": "fcfs"
+    },
+    {
+      "cpu_kv_gib": 128,
+      "name": "dram_128g_plas",
+      "policy": "plas"
+    },
+    {
+      "cpu_kv_gib": 128,
+      "name": "dram_128g_fcfs",
+      "policy": "fcfs"
+    }
+  ],
+  "fixed_scheduler_config": {
+    "base_quantum_ms": 16.780742444097996,
+    "num_levels": 16,
+    "prefill_ms_per_token": 0.1728790098625784,
+    "starvation_ms": 55312.28720024228
+  },
+  "manifest": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/workloads/tracelab_128k_10s_dram_seed0.manifest.json",
+  "manifest_sha256": "8783b0643d7774ab45540c768fbc1b4b279a3826567d765f45948bfb266905c4",
+  "note": "Explicit launch tomorrow only; no waiting daemon or GPU work is created by preparation. Fixed randomized order, fresh server/cache per cell. No cross-cell result/profile reuse.",
+  "policy_timeout": 1800,
+  "prerequisite": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/offload-all-gpu0-20261129-02",
+  "sampling": {
+    "arrival_pattern": "poisson",
+    "arrival_rate_sessions_per_second": 0.5,
+    "max_model_len": 131072,
+    "max_session_rounds": 32,
+    "num_sessions": 10,
+    "sampling": "equal_provider_context_round_robin_complete_sessions",
+    "seed": 0
+  },
+  "schema": "dram-capacity-sweep-v1",
+  "settings": {
+    "batch_tokens": 4096,
+    "chunk_tokens": 2048,
+    "enforce_eager": true,
+    "gpu_kv_gib": 48,
+    "max_model_len": 131072,
+    "max_seqs": 4,
+    "model": "/mnt/data2/rssun/cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659",
+    "offload_mode": "all",
+    "telemetry": "aggregate",
+    "wait_scale": 1
+  },
+  "source_hashes": {
+    "agentic_serving/plas.py": "8be18b9748e46a682902c61cc35f7b3d067851335850755a335e2c8ee2755d70",
+    "agentic_serving/policies.py": "9bf24bbe59a1541eaa212dff8dd0c309b7b42be0b9f1fc74f7c3c1ab5a0c74d4",
+    "agentic_serving/replay.py": "726cc377a0762f25b0cfb7a1ce1d7f80c20986e7acfc2e58c0d93d78e6a228c5",
+    "agentic_serving/scheduler.py": "6e8eb1e5e2a6975ce86c5e85d9c00d5d604eedcbdb562ef6a32d01a6eca0fe0e",
+    "agentic_serving/telemetry.py": "420a4ddcd5e88b62f0355fb9302195ebd798240f4606efb176c40d5ca54066f3",
+    "scripts/analyze_replay_results.py": "0928ce427470785db446aff4fbff4ac63872b7ee61085d4ef0c4a78cc140d097",
+    "scripts/offload_comparison.py": "947b65eb7d0c1eea3c26d6fbe86a312ea26719acbe6bea9b9eeeca7467e1dbde",
+    "scripts/overnight_experiments.py": "dd34876a68293370942b699c037b52a69f4e0cf7c707029313fe7089210994e6",
+    "scripts/replay_common.py": "f68bfe4c7df802ec4ab434d44c3c50aecf83208b6ffda84591de1f7537034cef",
+    "scripts/replay_experiment.py": "7819587279fc2e22a3749ae47034bb8a03ea43aec044e856548cb2f9d3981590",
+    "scripts/serve_experiment.py": "4e18002da8b073862c32a447dfdd6e592a1dc5b155874a73f022690fc6274236",
+    "scripts/telemetry_summary.py": "c476a3d37c5ec1a74cd258505b433da65c2de0f32af06067996a3b9d03c05627",
+    "scripts/validate_replay_workload.py": "9d5baa3bbedb3520146583f3a8fcd0c693244e0f9207522a4e6a0862b316a06c"
+  },
+  "startup_timeout": 1200,
+  "trace": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/workloads/tracelab_128k_10s_dram_seed0.csv",
+  "workload_sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
+  "workload_summary": {
+    "context_counts": {
+      "ctx_0_25": 2,
+      "ctx_25_50": 3,
+      "ctx_50_75": 2,
+      "ctx_75_100": 3
+    },
+    "depth_counts": {
+      "long_17_plus": 3,
+      "medium_5_16": 4,
+      "short_1_4": 3
+    },
+    "kv_size_assumption": "Llama-3.1-8B BF16 TP1: 128 KiB/token; these are bounds/proxies, not observed peaks.",
+    "max_arrival_time_ms": 14724.168290962036,
+    "max_single_tool_wait_ms": 10056.0,
+    "max_total_len": 121104,
+    "rounds": 119,
+    "sessions": 10,
+    "source_counts": {
+      "claude": 5,
+      "codex": 5
+    },
+    "sum_session_max_context_kv_gib": 81.543701171875,
+    "total_output_tokens": 44678,
+    "total_tool_wait_ms": 50575.0,
+    "visible_introduced_tokens_kv_upper_bound_gib": 111.025390625
+  }
+}

@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from archive_results import restore, store_file, verify
+from archive_results import export_readable, restore, store_file, verify
 
 
 class ArchiveTests(unittest.TestCase):
@@ -47,6 +47,26 @@ class ArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsafe archive path"):
                 restore(root, {"files": {"../outside": {}}}, root / "restored")
             self.assertFalse((root / "outside").exists())
+
+    def test_completed_comparisons_have_readable_exports_without_frozen_code(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            bundle = root / "bundle"
+            source = root / "summary.json"
+            source.write_text('{"state": "complete"}\n')
+            entry = store_file(source, bundle)
+            names = {
+                "results/offload-all-gpu0-20261129-02/comparison.json": "prompt-and-decode/comparison.json",
+                "results/offload-all-gpu0-20261129-02/plas/telemetry-summary.json": "prompt-and-decode/plas/telemetry-summary.json",
+                "results/dram-sweep-gpu0-10s-20261129-01/sweep-comparison.json": "dram-sweep/sweep-comparison.json",
+                "results/dram-sweep-gpu0-10s-20261129-01/dram_128g_mlfq/metrics.json": "dram-sweep/dram_128g_mlfq/metrics.json",
+            }
+            index = {"files": dict.fromkeys(names, entry)}
+            index["files"]["results/dram-sweep-gpu0-10s-20261129-01/code/metrics.json"] = entry
+            export_readable(root, bundle, index)
+            for relative in names.values():
+                self.assertEqual((bundle / "readable" / relative).read_bytes(), source.read_bytes())
+            self.assertFalse((bundle / "readable/dram-sweep/code").exists())
 
 
 if __name__ == "__main__":

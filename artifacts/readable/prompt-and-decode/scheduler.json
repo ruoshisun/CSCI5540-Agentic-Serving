@@ -1,0 +1,6 @@
+{
+  "base_quantum_ms": 16.780742444097996,
+  "num_levels": 16,
+  "prefill_ms_per_token": 0.1728790098625784,
+  "starvation_ms": 55312.28720024228
+}

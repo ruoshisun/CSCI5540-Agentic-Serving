@@ -1,0 +1,31 @@
+{
+  "activity": "finished",
+  "cell_index": 9,
+  "cells_total": 9,
+  "completed": [
+    "dram_128g_mlfq",
+    "dram_032g_plas",
+    "dram_008g_mlfq",
+    "dram_032g_fcfs",
+    "dram_032g_mlfq",
+    "dram_008g_plas",
+    "dram_008g_fcfs",
+    "dram_128g_plas",
+    "dram_128g_fcfs"
+  ],
+  "cpu_kv_gib": 128,
+  "failures": [],
+  "finished_at": "2026-11-29T04:38:17.576153+00:00",
+  "gpu": 0,
+  "observed_rounds": 119,
+  "pid": 3212038,
+  "policy": "fcfs",
+  "replay_pid": null,
+  "runtime_tmp": "/tmp/as-night-au9go_j1",
+  "server_pid": null,
+  "stage": "dram_128g_fcfs",
+  "stage_started_at": "2026-11-29T04:27:32.904093+00:00",
+  "started_at": "2026-11-29T03:06:33.014058+00:00",
+  "state": "complete",
+  "updated_at": "2026-11-29T04:38:17.576162+00:00"
+}

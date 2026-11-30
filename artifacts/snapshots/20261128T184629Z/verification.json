@@ -1,0 +1,8 @@
+{
+  "snapshot_index": "snapshots/20261128T184629Z/index.json",
+  "index_sha256": "1689a40a145b66125d6a4cbdbd6edcbf77d2b78d9328eda6eb0ee50dbf62c8d8",
+  "verified_unique_objects": 573,
+  "verification": "Every gzip object decompressed and raw SHA-256/length checked. FCFS replay restored and reanalysed: 659 rounds / 32 sessions, identical wall and JCT summary.",
+  "archive_tests_passed": 3,
+  "snapshot_includes_live_prefixes": true
+}

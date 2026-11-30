@@ -1,12 +1,12 @@
 {
-  "finished_at": "2026-11-28T18:46:41.010890+00:00",
-  "index": "snapshots/20261128T184629Z/index.json",
+  "finished_at": "2026-11-30T05:16:19.488341+00:00",
+  "index": "snapshots/20261130T051615Z/index.json",
   "statistics": {
-    "files": 1202,
+    "files": 1380,
     "largest_compressed_object_bytes": 13458038,
-    "source_bytes_including_duplicates": 3478931013,
-    "unique_compressed_bytes": 101129476,
-    "unique_objects": 573,
-    "unique_uncompressed_bytes": 1047374013
+    "source_bytes_including_duplicates": 3498194141,
+    "unique_compressed_bytes": 103878056,
+    "unique_objects": 712,
+    "unique_uncompressed_bytes": 1066420892
   }
 }

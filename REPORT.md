@@ -1,7 +1,8 @@
 # Agentic Serving：实验设置、结果与复现总报告
 
-**整理日期：2026-11-29，Asia/Shanghai。** 数据快照采集于 **02:46:29–02:46:41**
-（UTC 为 2026-11-28 18:46）。本报告区分完整结果、诊断性小实验、运行中的实验与尚未启动的计划。
+**整理日期：2026-11-30，UTC+8。** 最新数据快照采集于 **13:16:15–13:16:19**
+（UTC 为 05:16）。prompt-only、prompt+decode 和 DRAM 容量实验均已完整结束。
+本报告区分完整结果、诊断性小实验与尚未验证的机制解释。
 它替代早期的 workload、dry-run、调度实现及两份 offload 实验说明；旧文档原文已压缩归档。
 `main.tex` / `main.pdf` 是原始 proposal，保留作为研究计划，当前实际实现以本报告和运行记录为准。
 
@@ -14,16 +15,25 @@
    PLAS 的 median JCT 和 TTFT 更低，但 mean/P95 JCT、总耗时和吞吐没有优于 FCFS。
 3. Session SRPT 的 mean JCT 为 15.67 分钟、median 为 5.66 分钟，明显改善 session
    完成速度；它依赖完整未来信息，是参考策略，不是可直接部署的在线算法或理论下界。
-4. 排队优先级会改变实际 batch、抢占、缓存复用和恢复成本。MLFQ/PLAS 的平均 batch
-   较小，CPU KV 加载量较大。因此，**session-aware 优先级能否获益，要看它改变了哪些执行与缓存行为**。
-5. 当前完整对照默认只把 prompt KV offload 到 DRAM。允许 decode KV offload 的三策略
-   实验已经通过小规模验证并启动，但在本次快照中仅保存了 FCFS 的 **169 条成功 round**；
-   **不能据此比较完整性能**。状态心跳显示 164 是更新间隔造成的滞后，以归档 replay 条目为准。
-6. 10-session / 119-round、8/32/128 GiB DRAM 的九组实验已经准备，**尚未启动**。
+4. **prompt+decode offload 下，PLAS 的 mean JCT 为 22.61 分钟，优于 FCFS 的
+   28.98 分钟（−21.99%）；wall 为 70.87 vs 78.44 分钟（−9.66%）。** MLFQ 的
+   mean JCT 为 38.20 分钟，仍最慢。每策略均完成 32/659；详见第 11 节。
+5. 恢复成本不可忽略：prompt+decode 下 MLFQ/PLAS 分别有 **1,761/422 次总抢占**、
+   **12.03M/1.18M 重算 prompt tokens**、**3,900.62/558.26 GiB DRAM reads**。
+   FCFS 在这些运行中无抢占，但仍有 524.80 GiB 常规 DRAM reads。
+6. **10-session / 119-round、8/32/128 GiB DRAM 的九组均已完成。** MLFQ 抢占次数
+   相近（124/137/120），但重算 prompt 从 124,165/97,662 降至 11；128 GiB 时发生
+   31.73 GiB 回载。说明抢占次数不足以预测恢复成本，容量和可用副本也很重要。
+
+这些单次运行支持：**session-aware 优先级能否获益，要看它改变了哪些执行与缓存行为**。
+它们没有单独证明某一个成本项造成全部性能变化，也不构成原论文完整系统的复现结论。
 
 直接浏览完整结果：[汇总 CSV](artifacts/readable/analysis/summary.csv)、
 [证据 JSON](artifacts/readable/analysis/evidence.json)、
 [传输统计](artifacts/readable/analysis/transfer-costs.json)。原始数据的校验和恢复方法见第 15 节。
+新增结果：[prompt+decode](artifacts/readable/prompt-and-decode/)、
+[九组容量总表](artifacts/readable/dram-sweep/sweep-comparison.csv)、
+[课堂展示图与数据](presentation/README.md)、[讨论与后续方向](DISCUSSION.md)。
 
 ![五策略完整结果概览](artifacts/readable/analysis/summary.png)
 
@@ -85,6 +95,13 @@ checkout。该 checkout 原本已有 KVSim 修改；其 revision、tracked patch
 `5c6550b0d08beff983e9159fe2575e7a2334c8c1`，公开数据 release `v0.0.1`。
 Claude/Codex CSV 是同一公开数据的 provider 切分，不是两个独立 benchmark。
 
+本项目使用 UW SyFI Lab 在 **2026 年 6 月发布的 v0.0.1**，不能把后续版本的规模
+混入本次设置。该版论文报告 4,265 sessions、357,161 LLM calls、432,510 tool calls、
+43 位开发者，采集跨 2025 年 9 月至 2026 年 6 月，正文概述约八个月。
+LLM calls 与 tool calls 相加约 789K，不应写成 789K 次 LLM 调用；采集跨度也不是
+单 GPU 连续执行总时长。来源：[论文](https://arxiv.org/abs/2606.30560v2)、
+[v0.0.1 release](https://github.com/uw-syfi/TraceLab/releases/tag/v0.0.1)。
+
 上游 exporter 按复合 session key 生成 4,281 个 replay sessions、357,161 rounds：
 Claude 2,692 sessions / 140,338 rounds，Codex 1,589 / 216,823。
 与 overview 的 4,265 个 session 不同，是 exporter 的复合标识避免合并同名 session。
@@ -119,22 +136,48 @@ session 内最大单轮 `prompt + output` 占 128K 的比例（≤25%、25–50%
 | appended input 均值 / 中位 | 4,694.42 / 1,184 tokens |
 | output 均值 / 中位 / 最大 | 527.64 / 246 / 10,562 tokens |
 | 到达 | 合成 Poisson，0.5 session/s，seed=1；首个 0 秒、最后 93.126 秒 |
-| tool wait | 保留 trace wait，scale=1；跨 session 累计 3,295.405 秒；单次最大 420.216 秒 |
+| tool wait | 保留导出的工具等待，scale=1；跨 session 累计 3,295.405 秒；单次最大 420.216 秒；不含 human think gaps |
 | SHA-256 | `ae289259a7dca3cab59f9a1a5eb17de8ecaad9290adc1bf93a3fb854c59de94a` |
 
 session 只抽样一次，保留每个入选 session 的所有轮次。arrival 不是采集时的全局时间戳：
-官方导出 CSV 没有 session arrival，我们额外合成。保留的是 session 内部依赖、长度和 wait。
+官方导出 CSV 没有 session arrival，我们额外合成。保留的是 session 内部依赖、长度和导出的工具等待。
 有限 cohort 在约 93 秒内到齐，之后继续 drain；它不等同于长时间稳态 Poisson 服务实验。
+
+**等待时间的范围与限制。** 原始 TraceLab 中的用户交互间隔不能等同于本实验的
+`tool_wait_after_ms`。固定版本的
+[官方导出器](https://github.com/uw-syfi/TraceLab/blob/5c6550b0d08beff983e9159fe2575e7a2334c8c1/artifacts/trace_facts/csv_export/convert.py)
+仅汇总非末轮之后各工具的 `tool_wall_latency_ms`，末轮等待置零；CSV 没有导出
+human think-time 字段。[重放客户端](agentic_serving/replay.py) 只按这个工具等待值睡眠，
+**没有额外重放真人阅读、思考、输入下一条消息的间隔**。因此，“保留所有轮次”不等于
+“完整恢复原始 session 时间线”；这来自当前导出与重放流程，并非认为 human gaps 不重要。
+省略这些间隔会压缩空闲期，可能改变并发竞争、KV cache 驻留和驱逐行为，影响程度与方向
+尚未通过独立实验验证。工具时长相加也不保证等于并行工具的实际墙钟间隔。
+
+**与 BFCLv3 的区别。** BFCLv3 提供预先构造的多轮用户消息、工具定义、初始环境状态及
+可执行的工具环境，但其公开多轮输入数据没有实测 tool-wait 或 human-think 时长字段。
+有用户轮次不代表记录了真人两次输入之间的时间；工具执行本身可以耗时，也不代表数据集
+提供了真实工具延迟分布。官方执行器中的 `latency` 来自模型查询计时，不能用作这两类等待。
+依据：[BFCLv3 官方说明](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html)、
+[固定版本输入示例](https://github.com/ShishirPatil/gorilla/blob/ea13468/berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v3_multi_turn_base.json)、
+[官方多轮执行器](https://github.com/ShishirPatil/gorilla/blob/ea13468/berkeley-function-call-leaderboard/bfcl_eval/model_handler/base_handler.py)。
+这一区别不单独证明 Agentix 实验如何设置工具延迟；如需比较其延迟设置，仍须核查其具体实验配置。
+BFCL 正式论文为 Patil et al., ICML 2025，引用条目见 `references.bib` 的 `patil2025bfcl`。
 
 这是覆盖不同情况的分层样本，**不是按总体比例抽样**。23 个层近似等额，不应把其平均
 收益直接称为 TraceLab 总体平均收益。manifest 记录了原 provider、source session ID、
 完整 depth、最大上下文和每个 session 的到达时间，CSV/manifest 均随代码提交。
 
-### 4.3 Prefix 回缩和实际缓存
+### 4.3 Provider prefix、合成历史和实际缓存
 
 验证器记录 625 次 prefix 小于上一轮完整上下文、2 次 prefix 大于上一轮可见上下文。
-前者是长度回缩代理，不把每次都解释为真实语义 compaction；后者由客户端补合成 token。
-`prefix_len` 表示下一轮应该保留的历史长度，**不是保证本机 KV cache 命中的 token 数**。
+上游 `prefix_len` 来自 provider 报告的 cached-input/cache-read token 数；`input_len`
+是剩余输入。它不是所有逻辑历史的长度：旧历史也可能以 uncached input 重新计入。
+因此，625 次比较不能证明发生 625 次语义 compaction，首轮非零 prefix 也不能据此确定
+它来自哪一次先前请求。
+
+客户端将这个 prefix 数解释为合成历史的保留预算：截取已有 token IDs，不足则补齐，
+再追加 input。**这是重放规则，不是原始文本逐 token 重建，也不是本机 KV hit 保证。**
+公开脱敏数据提供长度、时间等元数据，不提供本实验可直接重放的私人 prompt/tool 文本。
 
 ## 5. Trace 重放时实际发生什么
 
@@ -145,6 +188,11 @@ session 只抽样一次，保留每个入选 session 的所有轮次。arrival �
 prompt 使用确定性的合成 token 流，session 的随机种子由全局 seed 和 session ID 派生。
 后续 prefix 带回模型真实生成的输出，而不是任意假造的旧输出。它保留 serving shape，
 不重放私人 prompt、真实工具或任务语义。
+
+提交 `/v1/completions` 时使用 token IDs，令 `max_tokens=trace.output_len`、
+`ignore_eos=true`、temperature=0；客户端验证实际返回 IDs 数与目标严格相等。
+真实执行 Llama 推理，不用 sleep 模拟生成。原模型的 reasoning/output 计数被映射为
+目标生成长度，不表示 Llama 复现了原模型的语义或 reasoning 过程。
 
 比如某轮是 prefix=60K、append=1K、output=4K、tool_wait=20 分钟：引擎处理约 61K
 prompt 并实际生成 4K token；完成后客户端真的按 scale 睡眠。此时该调用已结束，不占
@@ -159,6 +207,24 @@ decode token 序列，因此不能声称跨策略逐 token 输入完全一致。
 
 客户端以字节解析 SSE，要求 `[DONE]`、完整 token IDs、目标长度和 TTFT，避免把合法
 Unicode 分隔符当网络行边界。此修复之前的失败 run 只作诊断证据，不混入完整结果。
+
+### 5.1 一个真实的四轮例子
+
+选中CSV的 `s00026`（课堂示意图的来源）保留全部四轮；原文件round_idx从0开始，
+下表改为从1编号。prefix是provider报告的缓存输入量，完整prompt=prefix+input。
+
+| call | prefix tokens | appended input tokens | 完整prompt tokens | 目标output tokens | 完成后tool wait s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3,456 | 11,521 | 14,977 | 843 | 2.015 |
+| 2 | 14,720 | 21,997 | 36,717 | 1,143 | 1.838 |
+| 3 | 36,224 | 4,839 | 41,063 | 622 | 3.879 |
+| 4 | 40,832 | 28,342 | 69,174 | 4,436 | 0 |
+
+例如call1实际生成843 tokens后，客户端等待2.015s再提交call2。call2的36,717 tokens
+是完整输入，**不是在14,977之上再增加36,717**。画独立完整call框可标注上述prompt；
+若画history/new-input两段，则分别用prefix与input长度，但注明是合成重放的拆分。
+下一轮prefix略短于上一轮prompt+output，不能据此说原始语义历史一定被删除；见第4.3节。
+第一轮已经非零prefix也不矛盾，它是provider缓存计数，不能由此推断其完整来源。
 
 ## 6. 调度算法和固定参数
 
@@ -181,6 +247,12 @@ q 来自隔离 decode window 中位数；prefill slope 来自总 prefill 时间/
 aging=`max(1000ms, 20q, 2×最长隔离 prefill)`，最长 prefill 为 27,656.14 ms。
 `configs/scheduler.json` 是开发默认，**正式结果使用各 run 的 scheduler.json**；不要用默认
 q=10ms、slope=0.01ms/token 冒充已经校准的配置。beta=10 是本实验选择，不声称是论文默认。
+
+profiling本身也运行真实模型：逐session隔离执行全部659轮，省略合成arrival与tool wait，
+记录每步逻辑prompt/output位置与执行窗口，构建固定service segments。它用于以上参数
+校准、两个oracle SRPT的剩余服务查询，以及prompt-only normalized slowdown参考。
+它不是对原始Claude/Codex运行时间的复刻，也不是KV传输带宽/逐次恢复成本预测器。
+prompt+decode实验复制已校准的在线参数，没有重跑profiling或直接套用旧profile作其oracle。
 
 ### 6.2 各策略
 
@@ -238,6 +310,10 @@ prompt chunks 随 prefill 进展异步进入 DRAM，decode 后新增 KV 不在�
 下一轮中这些旧输出成为 prompt，届时才按 prompt 规则处理。FCFS 同样开启 GPU prefix
 cache 和 64 GiB DRAM cache，并非“只有 PLAS 会缓存”。
 
+这里的 offload 是建立 DRAM 副本，**不是写完立即从 GPU 删除 KV**。GPU 空间何时回收
+由请求生命周期与缓存分配决定；打开 decode offload 不自动增大 GPU 可用容量。
+full offload 改变的是可保存、可恢复的块范围，也会改变后续访问与驱逐轨迹。
+
 原生抢占释放请求的 GPU block ownership，并把 computed count 清零，但保留输出 IDs；
 free 并不立即抹掉 block 数据/hash。恢复时组合使用：GPU prefix hit → DRAM 可用连续前缀
 的异步回载 → 对剩余已知 token IDs 重计算 KV → 继续生成。
@@ -271,8 +347,8 @@ CPU 存储不足会驱逐 idle、可驱逐且未被本次 store 保护的 blocks
 | 最终 prompt-only 五策略 | 32/659；run09 汇总 | 全部完整成功；复用 profile/FCFS/MLFQ，仅新跑 PLAS 和两种 SRPT |
 | prompt+decode 验证01 | 8/16，GPU0.375GiB、CPU0.25GiB、maxctx2048、maxseq2、batch512、chunk256 | 请求全部完成，但 PLAS load=0 未覆盖路径，gate 阻止完整实验 |
 | prompt+decode 验证02 | 8/16，GPU0.5GiB、CPU1.5GiB、maxctx4096，其余同上；首轮1024+256，次轮prefix1280+input512+output32，wait1s | 两策略均覆盖抢占、load/store、驱逐，通过 |
-| prompt+decode 完整运行 | 主 workload，48/64GiB，FCFS→MLFQ→PLAS | 本快照处于 FCFS，169 个成功 round；后两策略尚未执行 |
-| DRAM capacity pilot | 10/119，GPU48GiB，DRAM8/32/128GiB × 三策略 | 准备完成，未启动 |
+| prompt+decode 完整运行 | 主 workload，48/64GiB，FCFS→MLFQ→PLAS | 三组均完成32/659；2026-11-29 06:49 UTC+8结束 |
+| DRAM capacity pilot | 10/119，GPU48GiB，DRAM8/32/128GiB × 三策略 | 九组均完成；2026-11-29 12:38 UTC+8结束 |
 
 关键原路径：
 
@@ -280,7 +356,8 @@ CPU 存储不足会驱逐 idle、可驱逐且未被本次 store 保护的 blocks
 - `results/overnight-gpu0-20261126-08`：复用 profile/FCFS，完成 MLFQ，旧 PLAS 超时。
 - `results/overnight-gpu0-20261127-09`：五策略完整汇总，含各阶段原配置、resume/hash 血缘。
 - `results/overnight-mlfq-diagnosis-20261126`、`overnight-plas-diagnosis-20261127`：修复证据。
-- `results/offload-all-gpu0-20261129-02`：正在运行的新模式及通过的验证。
+- `results/offload-all-gpu0-20261129-02`：完整 prompt+decode 及通过的验证。
+- `results/dram-sweep-gpu0-10s-20261129-01`：完整九组容量实验。
 
 早期 startup、Unicode/SSE、validation 中断/失败 run 也归档保留。主实验历史中存在用户
 明确要求先启动而记录的 `validation-override.json`；不能把它写成全部早期通用 validation
@@ -382,6 +459,8 @@ CPU 验证的是旧规则的错误提升被纠正；短 GPU 验证的是完成�
 
 ### 10.3 值得在课程报告讨论的结论
 
+以下前三项的数值例子限定于 **prompt-only**；prompt+decode 的胜负变化见第 11 节。
+
 - **更好的优先级不保证更好的实际性能。** PLAS median/TTFT 改善，但总耗时与 mean/P95
   更差，且 batch 较小；说明资源利用与服务顺序要一起看。
 - **防饥饿可能削弱算法想保留的信息。** 频繁把重 session 提回最高级会冲淡历史服务
@@ -391,7 +470,7 @@ CPU 验证的是旧规则的错误提升被纠正；短 GPU 验证的是完成�
 - **参数必须匹配时间尺度。** q 来自约 16.8ms 隔离 decode，而高负载 batch 的 decode
   median 接近 28–40ms，长 prefill 达数十秒；用固定毫秒阈值跨场景套用并不可靠。
 - **缓存命中减少的计算不是免费吞吐。** 额外传输、恢复历史、较小 batch 和 host 间隙
-  可能抵消减少的 prefill；需要看后续 full-offload 与容量对照。
+  可能抵消减少的 prefill；第 11、12 节的对照进一步显示缓存配置与恢复路径的关联。
 
 ## 11. prompt+decode 实验与低干扰统计
 
@@ -439,10 +518,93 @@ CPU 四请求微基准每步约 30.5μs，约 30ms 窗口的 0.10%。实际 GPU 
 与旧 prompt-only 比较还存在**日志模式改变**，因此小幅性能差异不能全部归因于 offload。
 full offload 可能减少恢复计算，也可能增加 D2H、DRAM 占用与 LRU 逐出；没有预设它必然更快。
 
-本快照只备份到 FCFS 的部分进展。之后产生的结果不自动出现在这次 GitHub 上传中；
-需要服务器仍可访问时重新 export、更新报告并 commit/push。
+### 11.3 三策略完整结果
 
-## 12. 准备好的 DRAM 容量实验
+三组均成功完成 32 sessions / 659 calls / 347,717 新输出 tokens；失败列表为空，
+最终 active requests=0，load/store pending jobs=0。监督器完成时间为
+2026-11-28 22:49:05 UTC（11 月 29 日 06:49:05 UTC+8）。
+
+| policy | wall min | mean JCT min | median JCT min | P95 JCT min | median TTFT s | median TPOT ms | output tok/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| FCFS | 78.44 | 28.98 | 31.54 | 72.20 | 29.688 | 32.79 | 73.88 |
+| MLFQ | 109.13 | 38.20 | 29.58 | 96.25 | 1.252 | 45.46 | 53.10 |
+| PLAS | 70.87 | 22.61 | 18.45 | 61.59 | 1.634 | 31.52 | 81.78 |
+
+PLAS 相对同模式 FCFS：mean JCT **−21.99%**，wall **−9.66%**。
+三种在线策略中，mean JCT/wall 的最佳者从 prompt-only 的 FCFS 变为 PLAS。
+**TTFT、TPOT 并没有发生相同的名次翻转**：prompt-only 时 PLAS 的这两项 median
+已经优于 FCFS，而 MLFQ 在两种模式下 median TTFT 都最低。不能说所有指标规律相同。
+
+独立子图便于课堂逐步揭示，横纵轴一致；图中只比较三种在线策略，不包含两个 oracle：
+
+![Prompt-only mean JCT](presentation/figures/finding1_prompt_only_mean_jct.png)
+
+![Prompt+decode mean JCT](presentation/figures/finding1_prompt_and_decode_mean_jct.png)
+
+### 11.4 抢占、恢复与 batching
+
+| 指标 | FCFS | MLFQ | PLAS |
+| --- | ---: | ---: | ---: |
+| 总请求抢占 | 0 | 1,761 | 422 |
+| 策略触发抢占 | 0 | 1,741 | 419 |
+| 重算 prompt tokens | 0 | 12,031,674 | 1,180,414 |
+| 重算本轮生成历史 tokens | 0 | 331,548 | 54,755 |
+| DRAM load GiB | 524.805 | 3,900.621 | 558.264 |
+| DRAM store GiB | 1,177.350 | 728.139 | 584.908 |
+| load jobs | 181 | 808 | 177 |
+| 累计 load-operation 秒 | 22.623 | 168.523 | 24.311 |
+| 累计 store-operation 秒 | 64.866 | 40.955 | 32.648 |
+| DRAM 累计驱逐 chunks | 570,035 | 340,039 | 266,705 |
+| 平均非空 batch calls（按 step） | 3.278 | 2.712 | 3.045 |
+| 平均非空 batch calls（按执行时间） | 3.550 | 3.016 | 3.266 |
+| 整 batch 无逻辑进度执行秒 | 0 | 430.282 | 15.076 |
+| 采集CPU耗时 / 执行窗口 | 0.0652% | 0.0518% | 0.0737% |
+
+总抢占来自 native request/aggregate counters，策略抢占来自本项目 `preempt` events。
+前者还包括未由策略日志记录的原生内存压力抢占；两种口径不能交叉比较。
+FCFS 没有主动优先级抢占，在这些实验中 native 总抢占也确实为零；一般而言原生
+FCFS 在显存不足时仍可触发内存抢占，不能将“任何 FCFS 运行总是零”当作引擎保证。
+
+下表仅统计 **post-preemption resume** 时的累计命中量，与 initial admission 分开：
+
+| 恢复时命中 tokens | FCFS | MLFQ | PLAS |
+| --- | ---: | ---: | ---: |
+| GPU prompt | 0 | 35,900,365 | 10,286,087 |
+| GPU 本轮生成历史 | 0 | 595,059 | 148,233 |
+| DRAM prompt | 0 | 25,152,862 | 1,180,892 |
+| DRAM 本轮生成历史 | 0 | 809,650 | 16,068 |
+
+相同位置可在多次恢复中重复计入，DRAM hit 是成功接纳后的计划加载量，不等于唯一
+resident tokens。FCFS 无 resume hits，但有 initial admission 和跨轮普通 prefix 复用。
+其累计 DRAM 驱逐 chunks 甚至比两种抢占策略多，因此驱逐量也不是抢占次数的替代指标。
+
+这些数据支持“MLFQ 的重复工作与恢复流量明显更多”；**不能把全部 DRAM read 当作
+抢占损失，也不能把全部 JCT 差额换算为抢占耗时**。传输可能与计算重叠，batch 内也
+可能同时存在恢复与有效推进。本项目未测得各因素对端到端差额的独立贡献。
+
+### 11.5 两种 offload coverage 的 PLAS 对照
+
+| 指标 | prompt-only | prompt+decode |
+| --- | ---: | ---: |
+| mean JCT min | 29.637 | 22.611 |
+| 策略 / 总抢占 | 462 / 464 | 419 / 422 |
+| 重算 prompt tokens | 1,196,926 | 1,180,414 |
+| 重算本轮生成历史 tokens | 未采集 | 54,755 |
+| DRAM load GiB | 1,399.197 | 558.264 |
+| 平均非空 batch calls | 2.367 | 3.045 |
+| 整 batch 无逻辑进度执行秒 | 6.868 | 15.076 |
+
+load 下降 **60.10%**、平均 batch 增加 **28.64%**，而重算 prompt 仅下降 **1.38%**；
+无进度执行窗口反而增加。不能写成“打开 decode offload 消除了重算”或“所有成本都下降”。
+旧模式没有生成历史重算计数，因此也不能量化其跨模式下降幅度。
+
+更保守的结论是：**KV offload coverage 改变了观测到的恢复行为、batching 与策略胜负。**
+单次实验与日志模式差异限制了因果解释；需要重复运行和分项消融才能确认各机制贡献。
+原始 telemetry、call-costs 和 session/request 表已展开到
+[prompt-and-decode](artifacts/readable/prompt-and-decode/)，六组可比指标及源文件哈希见
+[presentation evidence](presentation/data/evidence.json)。
+
+## 12. 已完成的 DRAM 容量实验
 
 ### 12.1 小 workload
 
@@ -474,12 +636,52 @@ prompt 的全部 KV；求各 session 最大可见上下文之和约 81.54GiB，�
 每组输出 metrics、sessions/requests CSV、telemetry-summary、call-costs；总表为
 `sweep-comparison.csv/json`。每个容量用**同容量的 10-session FCFS**作为 baseline，
 不复用 32-session FCFS。timeout 保留部分日志并继续下一组；引擎/计量错误停止诊断。
-这组目前只有 CPU 脚本检查，没有新的 GPU 性能结果。
+九组全部完成且无失败，每组均119 calls / 44,678输出 tokens；最终 transfer tail 为零。
+监督器在 2026-11-29 04:38:17 UTC（12:38:17 UTC+8）结束。
+
+### 12.3 九组完整性能与成本
+
+wall/JCT 单位为秒，TTFT 单位为秒；抢占列采用总请求抢占。
+
+| DRAM GiB | policy | wall s | mean JCT s | median JCT s | median TTFT s | 总抢占 | 重算 prompt | 重算生成历史 | load GiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | FCFS | 550.19 | 313.08 | 398.28 | 8.760 | 0 | 0 | 0 | 0 |
+| 8 | MLFQ | 561.29 | 309.73 | 286.10 | 0.571 | 124 | 124,165 | 2,654 | 0 |
+| 8 | PLAS | 548.55 | 290.92 | 351.02 | 4.562 | 81 | 99 | 345 | 0 |
+| 32 | FCFS | 547.77 | 314.59 | 398.20 | 8.192 | 0 | 0 | 0 | 0 |
+| 32 | MLFQ | 551.76 | 308.20 | 288.85 | 0.672 | 137 | 97,662 | 2,924 | 0 |
+| 32 | PLAS | 536.69 | 285.63 | 340.98 | 4.150 | 80 | 76 | 372 | 0 |
+| 128 | FCFS | 546.74 | 312.01 | 393.40 | 8.244 | 0 | 0 | 0 | 0 |
+| 128 | MLFQ | 532.24 | 292.40 | 279.76 | 0.568 | 120 | 11 | 686 | 31.734 |
+| 128 | PLAS | 542.88 | 288.96 | 345.89 | 4.459 | 79 | 87 | 346 | 0 |
+
+PLAS 的 mean JCT 在三个容量中均低于同容量 FCFS，但最短 wall 不始终属于 PLAS。
+这些是单次 pilot，几秒级 wall 差异不能作为稳定提升；32-session 的巨大差异也不能直接
+套用到这个较浅、总等待较少的子集。全部精确指标见
+[sweep-comparison.csv](artifacts/readable/dram-sweep/sweep-comparison.csv)。
+
+### 12.4 为什么只有 128 GiB MLFQ 回载
+
+| MLFQ 的 DRAM GiB | 总抢占 | 累计驱逐 GiB | 恢复GPU prompt hits | 恢复DRAM prompt hits | 恢复DRAM history hits | load jobs |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 124 | 212.521 | 5,005,518 | 0 | 0 | 0 |
+| 32 | 137 | 108.188 | 5,085,311 | 0 | 0 | 0 |
+| 128 | 120 | 0 | 4,113,928 | 255,928 | 4,040 | 10 |
+
+128 GiB 下的十次 load 都是抢占后恢复，initial-admission DRAM loads 为零。
+其抢占反而略少，**不是因为抢占更多才有回载**；数据与“大容量留住了可回载副本”一致。
+8/32 GiB 下有较多驱逐，恢复可能 GPU 命中或对 DRAM 缺失部分重算。
+
+PLAS 各档恢复 GPU prompt hits 约 1.69–1.85M，重算 prompt 仅 76–99；零 load 可以与
+很好的 GPU 复用共存，不能据此认定 connector 没工作。128 GiB 三策略均无 DRAM 驱逐。
+九组无进度整 batch 执行窗口均为零，计数采集耗时约执行窗口的 0.069–0.075%。
+当前记录不能逐块证明每次 miss 的成因；“不抢占会更快”仍需替代策略实测。
 
 ## 13. 指标口径与解释限制
 
-- JCT：从合成 planned release 到最后一轮完成，含排队、执行、tool wait。run origin
-  在分析器中由首轮 submit−arrival 推定，不把 server startup 算入重放 wall。
+- JCT：从合成 planned release 到最后一轮完成，含排队、执行、导出的 tool wait，
+  不含未重放的原始 human think gaps，不能解释为原始用户 session 的真实墙钟时长。
+  run origin 在分析器中由首轮 submit−arrival 推定，不把 server startup 算入重放 wall。
 - TTFT：客户端发出 HTTP 到首 token 的时间，包含排队，不是纯 prefill kernel 时间。
 - TPOT：`(complete−post−TTFT)/(actual_output−1)`；单 token 输出为 undefined，不填 0。
 - Throughput：实际成功输出 token 总数 / 重放 wall。
@@ -520,10 +722,10 @@ VLLM_TARGET_DEVICE=cpu /snap/astral-uv/current/bin/uv run --no-project -- \
 新增6项和16项 supervisor 回归通过。CPU scheduler tests 使用合成 runner outputs，
 不能替代真实 GPU 执行；具体历史日志已归档。
 
-### 14.2 明天显式启动容量 sweep
+### 14.2 容量 sweep 的历史启动方法（当前实验已完成）
 
 预览不访问 GPU、不起 daemon：`python3 scripts/launch_dram_sweep.py`。
-确认当前 run 完整成功后，在服务器运行：
+只有需要重新实验时，才在服务器显式运行：
 
 ```bash
 UV_CACHE_DIR=/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/uv-cache \
@@ -546,22 +748,23 @@ untracked source；Torch/CUDA 扩展和模型权重仍需单独安装/下载。f
 
 ### 15.1 上传内容与体积
 
-本次 `artifacts/latest.json` 指向 `snapshots/20261128T184629Z/index.json`：
+本次 `artifacts/latest.json` 指向 `snapshots/20261130T051615Z/index.json`；
+旧的 `20261128T184629Z` 快照保留，可追踪当时的部分进展。
 
 | 项目 | 数值 |
 | --- | ---: |
-| 原始归档路径数 | 1,202 |
-| 去重后内容对象 | 573 |
-| 含重复副本的原始字节 | 3,478,931,013（约3.24 GiB） |
-| 去重未压缩字节 | 1,047,374,013 |
-| gzip objects 总字节 | 101,129,476（约96.44 MiB） |
+| 原始归档路径数 | 1,380 |
+| 去重后内容对象 | 712 |
+| 含重复副本的原始字节 | 3,498,194,141（约3.26 GiB） |
+| 去重未压缩字节 | 1,066,420,892 |
+| 本快照引用的 gzip objects 总字节 | 103,878,056（约99.07 MiB） |
 | 最大单个 gzip | 13,458,038 bytes（约12.83 MiB） |
 
 另有少量便于浏览的展开 summary/CSV/plots。所有压缩对象逐一解压并核对 SHA-256。
 相同 profile/FCFS 副本只存一份对象，但 index 保留其所有原路径、大小和时间信息。
 包含已完成/失败/中断结果、旧诊断、冻结代码、原始 events/replay、profile、参数与命令；
-不只是结果截图。当前活跃日志仅取已写入的完整行前缀，各文件采集时刻不同，不能当作
-协调一致的引擎 checkpoint。心跳与 replay 条目数可能有小幅差异。
+不只是结果截图。历史中断日志可能只含完整行前缀；各文件采集时刻不同，不是协调一致
+的引擎 checkpoint。最新快照的两组后续正式实验已经完成，旧快照保留原状态。
 
 不上传 runtime/JIT caches、uv cache、GPU lock、Python 环境二进制、模型权重和上游
 DuckDB。选中 32/10-session trace 已直接提交，上游公开数据可按固定 revision/release
@@ -603,5 +806,8 @@ python3 scripts/archive_results.py verify
 `tracelab_workload_analysis.md`、`scheduling_implementation.md`、`offload_experiments.md`、
 `dram_capacity_experiments.md`。原文同时保存在本次归档，可按文件名前缀恢复。
 保留 `README.md` 作为入口、本总报告、proposal 源码/PDF、文献、所有实验代码和测试。
+新增 [DISCUSSION.md](DISCUSSION.md) 保存机制讨论、参数与答辩边界；
+[RELATED_WORK.md](RELATED_WORK.md) 保存相关工作；[presentation/](presentation/README.md)
+保存独立子图、精确数据与讲解建议。上述文档均纳入本次建议提交。
 服务器 `results/` 原始目录不删除。后续论文报告应优先引用完整对照与明确的设置，不把
 早期失败、短变体、运行中数据或计划混成同一张性能表。

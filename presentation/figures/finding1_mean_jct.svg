@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1036.8pt" height="489.6pt" viewBox="0 0 1036.8 489.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-30T13:23:03.769646</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.5.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 489.6 
+L 1036.8 489.6 
+L 1036.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 93.312 352.512 
+L 466.56 352.512 
+L 466.56 117.504 
+L 93.312 117.504 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="166.830545" y="375.189188" transform="rotate(-0, 166.830545, 375.189188)">FCFS</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="279.936" y="375.189188" transform="rotate(-0, 279.936, 375.189188)">MLFQ</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="393.041455" y="375.189188" transform="rotate(-0, 393.041455, 375.189188)">PLAS</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 93.312 352.512 
+L 466.56 352.512 
+" clip-path="url(#pf4302f3677)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_5"/>
+     <g id="text_4">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="84.312" y="358.210828" transform="rotate(-0, 84.312, 358.210828)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 93.312 300.288 
+L 466.56 300.288 
+" clip-path="url(#pf4302f3677)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7"/>
+     <g id="text_5">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="84.312" y="305.986828" transform="rotate(-0, 84.312, 305.986828)">10</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 93.312 248.064 
+L 466.56 248.064 
+" clip-path="url(#pf4302f3677)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9"/>
+     <g id="text_6">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="84.312" y="253.762828" transform="rotate(-0, 84.312, 253.762828)">20</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 93.312 195.84 
+L 466.56 195.84 
+" clip-path="url(#pf4302f3677)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11"/>
+     <g id="text_7">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="84.312" y="201.538828" transform="rotate(-0, 84.312, 201.538828)">30</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 93.312 143.616 
+L 466.56 143.616 
+" clip-path="url(#pf4302f3677)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="84.312" y="149.314828" transform="rotate(-0, 84.312, 149.314828)">40</text>
+     </g>
+    </g>
+    <g id="text_9">
+     <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: middle" x="58.104969" y="235.008" transform="rotate(-90, 58.104969, 235.008)">Minutes</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 93.312 352.512 
+L 466.56 352.512 
+" style="fill: none; stroke: #ccd4dc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 131.767855 352.512 
+L 201.893236 352.512 
+L 201.893236 213.815495 
+L 131.767855 213.815495 
+z
+" clip-path="url(#pf4302f3677)" style="fill: #526b8a"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 244.873309 352.512 
+L 314.998691 352.512 
+L 314.998691 179.169496 
+L 244.873309 179.169496 
+z
+" clip-path="url(#pf4302f3677)" style="fill: #d78c36"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 357.978764 352.512 
+L 428.104145 352.512 
+L 428.104145 197.737271 
+L 357.978764 197.737271 
+z
+" clip-path="url(#pf4302f3677)" style="fill: #168a83"/>
+   </g>
+   <g id="text_10">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="166.830545" y="207.940295" transform="rotate(-0, 166.830545, 207.940295)">26.6</text>
+   </g>
+   <g id="text_11">
+    <text style="fill: #ffffff; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="166.830545" y="289.248928" transform="rotate(-0, 166.830545, 289.248928)">BEST</text>
+   </g>
+   <g id="text_12">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="279.936" y="173.294296" transform="rotate(-0, 279.936, 173.294296)">33.2</text>
+   </g>
+   <g id="text_13">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="393.041455" y="191.862071" transform="rotate(-0, 393.041455, 191.862071)">29.6</text>
+   </g>
+   <g id="text_14">
+    <text style="fill: #172b3a; font: 700 19px 'DejaVu Sans'; text-anchor: middle" x="279.936" y="99.504" transform="rotate(-0, 279.936, 99.504)">Prompt-only offload</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_7">
+    <path d="M 585.792 352.512 
+L 959.04 352.512 
+L 959.04 117.504 
+L 585.792 117.504 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_4">
+     <g id="line2d_14"/>
+     <g id="text_15">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="659.310545" y="375.189188" transform="rotate(-0, 659.310545, 375.189188)">FCFS</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_15"/>
+     <g id="text_16">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="772.416" y="375.189188" transform="rotate(-0, 772.416, 375.189188)">MLFQ</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_16"/>
+     <g id="text_17">
+      <text style="fill: #172b3a; font: 18px 'DejaVu Sans'; text-anchor: middle" x="885.521455" y="375.189188" transform="rotate(-0, 885.521455, 375.189188)">PLAS</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 585.792 352.512 
+L 959.04 352.512 
+" clip-path="url(#pa7669be1b1)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_18">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="576.792" y="358.210828" transform="rotate(-0, 576.792, 358.210828)">0</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 585.792 300.288 
+L 959.04 300.288 
+" clip-path="url(#pa7669be1b1)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_19">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="576.792" y="305.986828" transform="rotate(-0, 576.792, 305.986828)">10</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_21">
+      <path d="M 585.792 248.064 
+L 959.04 248.064 
+" clip-path="url(#pa7669be1b1)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_20">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="576.792" y="253.762828" transform="rotate(-0, 576.792, 253.762828)">20</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_23">
+      <path d="M 585.792 195.84 
+L 959.04 195.84 
+" clip-path="url(#pa7669be1b1)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_21">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="576.792" y="201.538828" transform="rotate(-0, 576.792, 201.538828)">30</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_25">
+      <path d="M 585.792 143.616 
+L 959.04 143.616 
+" clip-path="url(#pa7669be1b1)" style="fill: none; stroke: #e6ebf0; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26"/>
+     <g id="text_22">
+      <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: end" x="576.792" y="149.314828" transform="rotate(-0, 576.792, 149.314828)">40</text>
+     </g>
+    </g>
+    <g id="text_23">
+     <text style="fill: #586878; font: 15px 'DejaVu Sans'; text-anchor: middle" x="550.584969" y="235.008" transform="rotate(-90, 550.584969, 235.008)">Minutes</text>
+    </g>
+   </g>
+   <g id="patch_8">
+    <path d="M 585.792 352.512 
+L 959.04 352.512 
+" style="fill: none; stroke: #ccd4dc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 624.247855 352.512 
+L 694.373236 352.512 
+L 694.373236 201.140831 
+L 624.247855 201.140831 
+z
+" clip-path="url(#pa7669be1b1)" style="fill: #526b8a"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 737.353309 352.512 
+L 807.478691 352.512 
+L 807.478691 153.027964 
+L 737.353309 153.027964 
+z
+" clip-path="url(#pa7669be1b1)" style="fill: #d78c36"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 850.458764 352.512 
+L 920.584145 352.512 
+L 920.584145 234.429506 
+L 850.458764 234.429506 
+z
+" clip-path="url(#pa7669be1b1)" style="fill: #168a83"/>
+   </g>
+   <g id="text_24">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="659.310545" y="195.265631" transform="rotate(-0, 659.310545, 195.265631)">29.0</text>
+   </g>
+   <g id="text_25">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="772.416" y="147.152764" transform="rotate(-0, 772.416, 147.152764)">38.2</text>
+   </g>
+   <g id="text_26">
+    <text style="fill: #172b3a; font: 700 20px 'DejaVu Sans'; text-anchor: middle" x="885.521455" y="228.554306" transform="rotate(-0, 885.521455, 228.554306)">22.6</text>
+   </g>
+   <g id="text_27">
+    <text style="fill: #ffffff; font: 700 12px 'DejaVu Sans'; text-anchor: middle" x="885.521455" y="299.143653" transform="rotate(-0, 885.521455, 299.143653)">BEST</text>
+   </g>
+   <g id="text_28">
+    <text style="fill: #172b3a; font: 700 19px 'DejaVu Sans'; text-anchor: middle" x="772.416" y="99.504" transform="rotate(-0, 772.416, 99.504)">Prompt + decode offload</text>
+   </g>
+  </g>
+  <g id="patch_12">
+   <path d="M 77.76 462.672 
+L 964.224 462.672 
+L 964.224 411.264 
+L 77.76 411.264 
+z
+" style="fill: #f0f5f8"/>
+  </g>
+  <g id="text_29">
+   <text style="fill: #172b3a; font: 700 23px 'DejaVu Sans'; text-anchor: start" x="77.76" y="41.466806" transform="rotate(-0, 77.76, 41.466806)">Mean session completion time</text>
+  </g>
+  <g id="text_30">
+   <text style="fill: #586878; font: 13px 'DejaVu Sans'; text-anchor: start" x="77.76" y="64.280444" transform="rotate(-0, 77.76, 64.280444)">Lower is better  |  32 sessions / 659 calls  |  One run per policy and mode</text>
+  </g>
+  <g id="text_31">
+   <text style="fill: #172b3a; font: 700 16px 'DejaVu Sans'; text-anchor: start" x="98.496" y="436.6693" transform="rotate(-0, 98.496, 436.6693)">PLAS vs FCFS:  +11.6% with prompt-only;  -22.0% with prompt + decode.</text>
+  </g>
+  <g id="text_32">
+   <text style="fill: #586878; font: 14px 'DejaVu Sans'; text-anchor: start" x="98.496" y="454.295125" transform="rotate(-0, 98.496, 454.295125)">The winner changes when offload also preserves KV produced during decode.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf4302f3677">
+   <rect x="93.312" y="117.504" width="373.248" height="235.008"/>
+  </clipPath>
+  <clipPath id="pa7669be1b1">
+   <rect x="585.792" y="117.504" width="373.248" height="235.008"/>
+  </clipPath>
+ </defs>
+</svg>
