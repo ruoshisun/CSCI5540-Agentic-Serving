@@ -693,7 +693,7 @@ GPU prefix 复用共存。128 GiB 三策略均无 DRAM 驱逐。
 ### 14.2 容量 sweep 的历史启动方法（当前实验已完成）
 
 按 [GPU 复现指南](reproducibility/GPU.md) 配置 vLLM 和模型，再从本机完成的
-prompt+decode run 生成 sweep 计划。默认配置记录原服务器的实验路径。
+prompt+decode run 生成 sweep 计划。默认配置支持直接预览九组历史实验设置。
 
 监督器 detached，stdin关闭、输出写文件、忽略SIGHUP，模型离线读取。状态在各 run 的
 `status.json` / `supervisor.log`。如用户需要停止，在目标 run 目录创建 STOP；脚本仅清理

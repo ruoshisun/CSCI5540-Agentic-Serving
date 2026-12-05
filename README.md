@@ -9,11 +9,16 @@ coding-agent sessions.
 
 Clone the repository and run these commands from its root on macOS or Linux
 with Python 3.9 or newer. The validator and analysis scripts use the Python
-standard library.
+standard library. The test suite uses `httpx` for replay protocol tests.
 
 ```bash
 git clone https://github.com/ruoshisun/CSCI5540-Agentic-Serving.git
 cd CSCI5540-Agentic-Serving
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-cpu.txt
+python -m unittest discover -s tests -v
+python scripts/launch_dram_sweep.py
 python3 scripts/validate_replay_workload.py \
   --trace workloads/tracelab_128k_32s_seed0.csv \
   --manifest workloads/tracelab_128k_32s_seed0.manifest.json --max-model-len 131072
@@ -29,7 +34,8 @@ python3 scripts/analyze_replay_results.py \
   --sessions-csv "$review_dir/sessions.csv" --requests-csv "$review_dir/requests.csv"
 ```
 
-The validator reports 32 sessions and 659 rounds. The analyzer reports 659
+The vLLM integration tests skip when vLLM is absent. The sweep preview lists nine
+cells and reports `"launched": false`. The validator reports 32 sessions and 659 rounds. The analyzer reports 659
 requests and 32 completed sessions. Run `python3 scripts/archive_results.py verify`
 to check the archived objects against their SHA-256 digests.
 

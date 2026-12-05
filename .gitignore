@@ -16,6 +16,8 @@
 
 # Reproducible external dependency; clone the pinned revision from README.md
 external/TraceLab/
+external/vllm/
+external/llama-3.1-8b-instruct/
 
 # Local Python environment and interpreter caches
 .venv/

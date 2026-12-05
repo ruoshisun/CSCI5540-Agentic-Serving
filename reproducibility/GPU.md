@@ -31,7 +31,7 @@ git -C "$vllm_dir" apply --check "$PWD/reproducibility/vllm-local.patch"
 git -C "$vllm_dir" apply "$PWD/reproducibility/vllm-local.patch"
 cp -R reproducibility/vllm-untracked/vllm/. "$vllm_dir/vllm/"
 VLLM_TARGET_DEVICE=cuda uv pip install --torch-backend=cu129 -e "$vllm_dir"
-uv pip install httpx==0.28.1
+uv pip install -r requirements-cpu.txt
 CUDA_VISIBLE_DEVICES=0 python -c 'import torch, vllm; from vllm.platforms import current_platform; current_platform.import_kernels(); print(vllm.__version__, torch.__version__, torch.ones(1, device="cuda"))'
 ```
 

@@ -19,10 +19,20 @@ from validate_replay_workload import validate
 
 class DRAMSweepTests(unittest.TestCase):
     def prepare(self, directory, suffix="one"):
+        recorded = json.loads((ROOT / "configs/dram_sweep_10s.json").read_text())
+        prior = directory / "fixture"
+        prior.mkdir(exist_ok=True)
+        (prior / "run-config.json").write_text(json.dumps(recorded["settings"]))
+        (prior / "scheduler.json").write_text(json.dumps(recorded["fixed_scheduler_config"]))
         return prepare(ROOT / "workloads/tracelab_128k_32s_seed0.csv",
                        ROOT / "workloads/tracelab_128k_32s_seed0.manifest.json",
                        directory / suffix, directory / (suffix + ".plan.json"),
-                       ROOT / "results/offload-all-gpu0-20261129-02")
+                       prior)
+
+    def test_committed_plan_previews_without_server_files(self):
+        result = launch(ROOT / "configs/dram_sweep_10s.json", ROOT / "unused")
+        self.assertFalse(result["launched"])
+        self.assertEqual(len(result["cells"]), 9)
 
     def test_cohort_is_deterministic_complete_and_identical_across_nine_cells(self):
         with tempfile.TemporaryDirectory() as raw:
