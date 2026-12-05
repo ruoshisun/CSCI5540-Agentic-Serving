@@ -724,15 +724,9 @@ VLLM_TARGET_DEVICE=cpu /snap/astral-uv/current/bin/uv run --no-project -- \
 
 ### 14.2 容量 sweep 的历史启动方法（当前实验已完成）
 
-预览不访问 GPU、不起 daemon：`python3 scripts/launch_dram_sweep.py`。
-只有需要重新实验时，才在服务器显式运行：
-
-```bash
-UV_CACHE_DIR=/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/uv-cache \
-/snap/astral-uv/current/bin/uv run --no-project -- \
-/mnt/data2/rssun/work/kvsim_env/bin/python scripts/launch_dram_sweep.py \
-  --run --output results/dram-sweep-gpu0-10s-01
-```
+运行 `python3 scripts/launch_dram_sweep.py` 可在 CPU 上预览已提交的九组配置。
+重新实验时，先用本机完成的 prompt+decode run 生成计划，再按
+[GPU 复现指南](reproducibility/GPU.md) 启动 sweep。
 
 监督器 detached，stdin关闭、输出写文件、忽略SIGHUP，模型离线读取。状态在各 run 的
 `status.json` / `supervisor.log`。如用户需要停止，在目标 run 目录创建 STOP；脚本仅清理

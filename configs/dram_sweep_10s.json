@@ -57,11 +57,11 @@
     "prefill_ms_per_token": 0.1728790098625784,
     "starvation_ms": 55312.28720024228
   },
-  "manifest": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/workloads/tracelab_128k_10s_dram_seed0.manifest.json",
+  "manifest": "workloads/tracelab_128k_10s_dram_seed0.manifest.json",
   "manifest_sha256": "8783b0643d7774ab45540c768fbc1b4b279a3826567d765f45948bfb266905c4",
-  "note": "Explicit launch tomorrow only; no waiting daemon or GPU work is created by preparation. Fixed randomized order, fresh server/cache per cell. No cross-cell result/profile reuse.",
+  "note": "Portable preview of the recorded sweep. Generate a fresh plan from your completed full-offload run for GPU execution.",
   "policy_timeout": 1800,
-  "prerequisite": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/offload-all-gpu0-20261129-02",
+  "prerequisite": "results/offload-all-gpu0-20261129-02",
   "sampling": {
     "arrival_pattern": "poisson",
     "arrival_rate_sessions_per_second": 0.5,
@@ -79,7 +79,7 @@
     "gpu_kv_gib": 48,
     "max_model_len": 131072,
     "max_seqs": 4,
-    "model": "/mnt/data2/rssun/cache/huggingface/hub/models--meta-llama--Llama-3.1-8B-Instruct/snapshots/0e9e39f249a16976918f6564b8830bc894c89659",
+    "model": "meta-llama/Llama-3.1-8B-Instruct",
     "offload_mode": "all",
     "telemetry": "aggregate",
     "wait_scale": 1
@@ -100,7 +100,7 @@
     "scripts/validate_replay_workload.py": "9d5baa3bbedb3520146583f3a8fcd0c693244e0f9207522a4e6a0862b316a06c"
   },
   "startup_timeout": 1200,
-  "trace": "/mnt/data2/rssun/CSCI5540-Agentic-Serving/workloads/tracelab_128k_10s_dram_seed0.csv",
+  "trace": "workloads/tracelab_128k_10s_dram_seed0.csv",
   "workload_sha256": "c0daedfb5cf5c8472150602051afed47b9cdcd2c76f254714f43fbe1af7ce368",
   "workload_summary": {
     "context_counts": {

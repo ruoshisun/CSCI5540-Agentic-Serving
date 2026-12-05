@@ -20,6 +20,8 @@ def load_plan(path):
     plan = json.loads(path.read_text())
     if plan.get("schema") != "dram-capacity-sweep-v1":
         raise ValueError("Unsupported sweep plan")
+    for key in ("trace", "manifest", "prerequisite"):
+        plan[key] = str(ROOT / plan[key])
     trace, manifest = Path(plan["trace"]), Path(plan["manifest"])
     if (sha256_file(trace) != plan["workload_sha256"]
             or sha256_file(manifest) != plan["manifest_sha256"]

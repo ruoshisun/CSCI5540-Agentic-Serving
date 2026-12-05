@@ -3,6 +3,54 @@
 CSCI 5540 course project: request-local FCFS/MLFQ, session-aware PLAS, and
 request/session oracle SRPT on one vLLM engine with TraceLab coding-agent replay.
 
+## Quick start for grading (CPU)
+
+Use Git and Python 3.9 or newer on macOS or Linux. Run the commands from the
+repository root. The project code is Python and this workflow needs no compilation,
+model download, TraceLab checkout, or GPU.
+
+1. Clone and set up the test environment.
+
+   ```bash
+   git clone --branch codex/submission https://github.com/ruoshisun/CSCI5540-Agentic-Serving.git
+   cd CSCI5540-Agentic-Serving
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -r requirements-cpu.txt
+   ```
+
+2. Run the scheduler policy, replay protocol, workload, and experiment pipeline tests.
+   The vLLM integration tests skip when vLLM is absent. The workload validator should
+   report `"valid": true` (32 sessions, 659 rounds), and the sweep preview should show
+   nine cells and `"launched": false`.
+
+   ```bash
+   python -m unittest discover -s tests -v
+   python scripts/validate_replay_workload.py \
+     --trace workloads/tracelab_128k_32s_seed0.csv \
+     --manifest workloads/tracelab_128k_32s_seed0.manifest.json --max-model-len 131072
+   python scripts/launch_dram_sweep.py
+   ```
+
+3. Recompute request and session metrics from the recorded full-offload FCFS replay.
+   This runs the same analyzer used by the benchmark and writes fresh CSV and JSON
+   outputs. Expect 659 observed requests and 32 completed sessions.
+
+   ```bash
+   run=results/offload-all-gpu0-20261129-02
+   review_dir="$(mktemp -d)"
+   python scripts/archive_results.py restore --destination "$review_dir" \
+     --prefix "$run/fcfs/replay.jsonl"
+   python scripts/analyze_replay_results.py \
+     --log "$review_dir/$run/fcfs/replay.jsonl" \
+     --manifest workloads/tracelab_128k_32s_seed0.manifest.json \
+     --summary "$review_dir/summary.json" \
+     --sessions-csv "$review_dir/sessions.csv" --requests-csv "$review_dir/requests.csv"
+   ```
+
+The CPU workflow exercises the code and reanalyzes saved measurements. To generate
+new inference measurements, follow the [GPU build and run guide](reproducibility/GPU.md).
+
 ## Report and results
 
 **[实验总报告（中文）](REPORT.md)** describes workload selection, exact engine and
@@ -104,14 +152,4 @@ Summed tool durations also need not equal the wall-clock gap for parallel tools.
 See [the report](REPORT.md#42-32-session-主-workload) for the timing limitations
 and the distinction from BFCLv3's multi-turn evaluation data.
 
-Validate the committed workload without a GPU:
-
-```bash
-python3 scripts/validate_replay_workload.py \
-  --trace workloads/tracelab_128k_32s_seed0.csv \
-  --manifest workloads/tracelab_128k_32s_seed0.manifest.json --max-model-len 131072
-python3 scripts/launch_dram_sweep.py  # preview only; no GPU or daemon
-```
-
-GPU launch commands and prerequisite guards are in [REPORT.md](REPORT.md).
 Build the original proposal with `latexmk main.tex`.
