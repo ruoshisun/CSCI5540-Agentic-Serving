@@ -72,3 +72,6 @@ The reference setup used one NVIDIA A800 80 GB GPU, Llama-3.1-8B-Instruct in BF1
 and 48 GiB of GPU KV cache. To generate fresh measurements, use the
 [GPU build and run guide](reproducibility/GPU.md). The committed
 workloads use TraceLab v0.0.1 at revision `5c6550b0d08beff983e9159fe2575e7a2334c8c1`.
+
+The [project notes and original proposal](docs/) are in `docs/`. Build the
+proposal with `(cd docs/proposal && latexmk main.tex)`.

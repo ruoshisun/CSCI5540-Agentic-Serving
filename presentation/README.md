@@ -197,11 +197,11 @@ Possible slide takeaway:
 
 ## Writing and Q&A references
 
-- [Full experiment report](../REPORT.md): all completed runs, hardware, sampling,
+- [Full experiment report](../docs/REPORT.md): all completed runs, hardware, sampling,
   cache modes, latency/cost tables, capacity sweep, and limitations.
-- [Discussion and Q&A](../DISCUSSION.md): policy examples, queue thresholds,
+- [Discussion and Q&A](../docs/DISCUSSION.md): policy examples, queue thresholds,
   initial-level saturation, tool-wait semantics, tuning ideas, and defensible claims.
-- [Related work](../RELATED_WORK.md): original systems' overhead optimizations
+- [Related work](../docs/RELATED_WORK.md): original systems' overhead optimizations
   and hierarchical-cache research; distinguish measurement from online cost modeling.
 - `data/evidence.json` also records prompt + decode initial queue distributions
   reconstructed from arrival and finish events. These are admission counts, not

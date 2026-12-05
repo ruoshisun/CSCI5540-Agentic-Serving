@@ -274,7 +274,7 @@ FastServe §4.1用prefill profiling设置skip-join、几何时间片与防饥饿
 - 本机目前只测了 GPU+DRAM。SSD、远端存储的收益和代价属于后续研究范围。
 
 原始 `results/` 被 Git 忽略；2026-11-30的归档已包含全部九组。
-离线可直接查看 [容量汇总CSV](artifacts/readable/dram-sweep/sweep-comparison.csv)
+离线可直接查看 [容量汇总CSV](../artifacts/readable/dram-sweep/sweep-comparison.csv)
 与各cell的telemetry/call-costs；逐事件日志可按 [REPORT §15](REPORT.md#15-github-数据快照恢复与清理)
 恢复。32-session两模式的完整结果见 [REPORT §9–11](REPORT.md#9-完整-prompt-only-结果)，
 机制讨论、阈值与候选消融见 [DISCUSSION.md](DISCUSSION.md)。
@@ -361,4 +361,4 @@ TTFT、mean/P95 JCT、吞吐和公平性可能给出不同选择，需要先指�
 - 多级存储与替换：Stream2LLM §4.3、CachedAttention、KVFlow、Penelope。
 
 会议论文按正式会议条目引用；预印本记录 arXiv 编号和使用的版本。
-现有 `references.bib` 收录了 FastServe、Agentix 等基线。
+[references.bib](proposal/references.bib) 收录了 FastServe、Agentix 等基线。

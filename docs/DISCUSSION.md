@@ -27,10 +27,10 @@ coverage，并做小规模容量对照；记录重算、传输、命中与 batch
 | 抢占次数不足以描述恢复成本 | 10-session MLFQ：8/32/128GiB抢占124/137/120，重算prompt124,165/97,662/11 | 相近次数对应很不同的恢复行为；尚未证明某次抢占应当被禁止 |
 | 少重算不自动意味着高吞吐 | prompt-only PLAS物理prompt比FCFS少约2.26M，但batch均值2.37 vs 3.27，wall更长 | 需要一起看复用、传输、batch和队列；不能只用prompt计算量预测wall |
 
-对应数据：[五策略汇总](artifacts/readable/analysis/summary.csv)、
+对应数据：[五策略汇总](../artifacts/readable/analysis/summary.csv)、
 [修复证据与限制](REPORT.md#10-修复与小规模实验能支持什么)、
-[两模式六组可比数据](presentation/data/findings.csv)、
-[九组容量结果](artifacts/readable/dram-sweep/sweep-comparison.csv)。
+[两模式六组可比数据](../presentation/data/findings.csv)、
+[九组容量结果](../artifacts/readable/dram-sweep/sweep-comparison.csv)。
 
 ## 3. MLFQ 与 PLAS：直观例子和机制
 
@@ -110,8 +110,8 @@ PLAS有240/659=**36.4%**的新call直接进入最低Q15；该级内更细的历�
 这说明增加级数值得测试，不证明增加级数一定更快：更强排序可能损害公平性或局部性。
 这不是全程执行时间的队列分布，后续demotion与aging不在此表内。
 精确分布、每session服务量、源事件SHA见
-[evidence.json](presentation/data/evidence.json) 的`prompt_and_decode_queue_diagnostics`；
-重建代码在 [plot_presentation_findings.py](scripts/plot_presentation_findings.py)。
+[evidence.json](../presentation/data/evidence.json) 的`prompt_and_decode_queue_diagnostics`；
+重建代码在 [plot_presentation_findings.py](../scripts/plot_presentation_findings.py)。
 
 ### 4.3 原论文与本项目的时间尺度
 

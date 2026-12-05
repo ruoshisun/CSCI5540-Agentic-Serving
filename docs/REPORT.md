@@ -4,7 +4,7 @@
 （UTC 为 05:16）。prompt-only、prompt+decode 和 DRAM 容量实验均已完整结束。
 本报告区分完整结果、诊断性小实验与尚未验证的机制解释。
 它替代早期的 workload、dry-run、调度实现及两份 offload 实验说明；旧文档原文已压缩归档。
-`main.tex` / `main.pdf` 是原始 proposal，保留作为研究计划，当前实际实现以本报告和运行记录为准。
+[原始 proposal](proposal/main.pdf) 及其 [LaTeX 源文件](proposal/main.tex) 位于 `proposal/`。
 
 ## 1. 已经得到的主要结果
 
@@ -28,14 +28,14 @@
 这些单次运行支持：**session-aware 优先级能否获益，要看它改变了哪些执行与缓存行为**。
 它们没有单独证明某一个成本项造成全部性能变化，也不构成原论文完整系统的复现结论。
 
-直接浏览完整结果：[汇总 CSV](artifacts/readable/analysis/summary.csv)、
-[证据 JSON](artifacts/readable/analysis/evidence.json)、
-[传输统计](artifacts/readable/analysis/transfer-costs.json)。原始数据的校验和恢复方法见第 15 节。
-新增结果：[prompt+decode](artifacts/readable/prompt-and-decode/)、
-[九组容量总表](artifacts/readable/dram-sweep/sweep-comparison.csv)、
-[课堂展示图与数据](presentation/README.md)、[讨论与后续方向](DISCUSSION.md)。
+直接浏览完整结果：[汇总 CSV](../artifacts/readable/analysis/summary.csv)、
+[证据 JSON](../artifacts/readable/analysis/evidence.json)、
+[传输统计](../artifacts/readable/analysis/transfer-costs.json)。原始数据的校验和恢复方法见第 15 节。
+新增结果：[prompt+decode](../artifacts/readable/prompt-and-decode/)、
+[九组容量总表](../artifacts/readable/dram-sweep/sweep-comparison.csv)、
+[课堂展示图与数据](../presentation/README.md)、[讨论与后续方向](DISCUSSION.md)。
 
-![五策略完整结果概览](artifacts/readable/analysis/summary.png)
+![五策略完整结果概览](../artifacts/readable/analysis/summary.png)
 
 ## 2. 研究范围与论文关系
 
@@ -84,7 +84,7 @@ session 的全部历史同时放下。CPU/GPU 中同一前缀还可能有副本�
 
 项目通过 `--scheduler-cls` 加载 `agentic_serving.scheduler`，没有为此改动已有 vLLM
 checkout。该 checkout 原本已有 KVSim 修改；其 revision、tracked patch 和 untracked
-`kvsim_trace.py` 已另存于 [reproducibility/](reproducibility/)，不能只安装同名 PyPI 版本
+`kvsim_trace.py` 已另存于 [reproducibility/](../reproducibility/)，不能只安装同名 PyPI 版本
 就宣称完全相同。依赖清单、模型 config 和历史每次运行的冻结代码均已保存。
 
 ## 4. TraceLab 数据、筛选和采样
@@ -147,7 +147,7 @@ session 只抽样一次，保留每个入选 session 的所有轮次。arrival �
 `tool_wait_after_ms`。固定版本的
 [官方导出器](https://github.com/uw-syfi/TraceLab/blob/5c6550b0d08beff983e9159fe2575e7a2334c8c1/artifacts/trace_facts/csv_export/convert.py)
 仅汇总非末轮之后各工具的 `tool_wall_latency_ms`，末轮等待置零；CSV 没有导出
-human think-time 字段。[重放客户端](agentic_serving/replay.py) 只按这个工具等待值睡眠，
+human think-time 字段。[重放客户端](../agentic_serving/replay.py) 只按这个工具等待值睡眠，
 **没有额外重放真人阅读、思考、输入下一条消息的间隔**。因此，“保留所有轮次”不等于
 “完整恢复原始 session 时间线”；这来自当前导出与重放流程，并非认为 human gaps 不重要。
 省略这些间隔会压缩空闲期，可能改变并发竞争、KV cache 驻留和驱逐行为，影响程度与方向
@@ -161,7 +161,7 @@ human think-time 字段。[重放客户端](agentic_serving/replay.py) 只按这
 [固定版本输入示例](https://github.com/ShishirPatil/gorilla/blob/ea13468/berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v3_multi_turn_base.json)、
 [官方多轮执行器](https://github.com/ShishirPatil/gorilla/blob/ea13468/berkeley-function-call-leaderboard/bfcl_eval/model_handler/base_handler.py)。
 这一区别不单独证明 Agentix 实验如何设置工具延迟；如需比较其延迟设置，仍须核查其具体实验配置。
-BFCL 正式论文为 Patil et al., ICML 2025，引用条目见 `references.bib` 的 `patil2025bfcl`。
+BFCL 正式论文为 Patil et al., ICML 2025，引用条目见 [references.bib](proposal/references.bib) 的 `patil2025bfcl`。
 
 这是覆盖不同情况的分层样本，**不是按总体比例抽样**。23 个层近似等额，不应把其平均
 收益直接称为 TraceLab 总体平均收益。manifest 记录了原 provider、source session ID、
@@ -531,9 +531,9 @@ PLAS 相对同模式 FCFS：mean JCT **−21.99%**，wall **−9.66%**。
 
 独立子图便于课堂逐步揭示，横纵轴一致；图中只比较三种在线策略，不包含两个 oracle：
 
-![Prompt-only mean JCT](presentation/figures/finding1_prompt_only_mean_jct.png)
+![Prompt-only mean JCT](../presentation/figures/finding1_prompt_only_mean_jct.png)
 
-![Prompt+decode mean JCT](presentation/figures/finding1_prompt_and_decode_mean_jct.png)
+![Prompt+decode mean JCT](../presentation/figures/finding1_prompt_and_decode_mean_jct.png)
 
 ### 11.4 抢占、恢复与 batching
 
@@ -590,8 +590,8 @@ MLFQ 的重复工作与 DRAM 读取量均高于 PLAS。读取量也包含普通 
 PLAS 的 DRAM load 下降 **60.10%**，平均 batch 增加 **28.64%**，prompt 重算下降
 **1.38%**，无进度执行窗口由 6.868s 增至 15.076s。旧模式的生成历史重算未采集。
 原始 telemetry、call-costs 和 session/request 表已展开到
-[prompt-and-decode](artifacts/readable/prompt-and-decode/)，六组可比指标及源文件哈希见
-[presentation evidence](presentation/data/evidence.json)。
+[prompt-and-decode](../artifacts/readable/prompt-and-decode/)，六组可比指标及源文件哈希见
+[presentation evidence](../presentation/data/evidence.json)。
 
 ## 12. 已完成的 DRAM 容量实验
 
@@ -648,7 +648,7 @@ wall/JCT 单位为秒，TTFT 单位为秒；抢占列采用总请求抢占。
 PLAS 的 mean JCT 在三个容量中均低于同容量 FCFS，但最短 wall 不始终属于 PLAS。
 这些是单次 pilot，几秒级 wall 差异不能作为稳定提升；32-session 的巨大差异也不能直接
 套用到这个较浅、总等待较少的子集。全部精确指标见
-[sweep-comparison.csv](artifacts/readable/dram-sweep/sweep-comparison.csv)。
+[sweep-comparison.csv](../artifacts/readable/dram-sweep/sweep-comparison.csv)。
 
 ### 12.4 为什么只有 128 GiB MLFQ 回载
 
@@ -687,12 +687,12 @@ GPU prefix 复用共存。128 GiB 三策略均无 DRAM 驱逐。
 
 ### 14.1 在任意机器离线看结果
 
-查看 `artifacts/readable/` 的 CSV/JSON/PNG/PDF，或按 [README](README.md)
+查看 `artifacts/readable/` 的 CSV/JSON/PNG/PDF，或按 [README](../README.md)
 验证 workload、恢复 FCFS 原始 replay 并重算指标。历史回归日志随原始实验归档。
 
 ### 14.2 容量 sweep 的历史启动方法（当前实验已完成）
 
-按 [GPU 复现指南](reproducibility/GPU.md) 配置 vLLM 和模型，再从本机完成的
+按 [GPU 复现指南](../reproducibility/GPU.md) 配置 vLLM 和模型，再从本机完成的
 prompt+decode run 生成 sweep 计划。默认配置支持直接预览九组历史实验设置。
 
 监督器 detached，stdin关闭、输出写文件、忽略SIGHUP，模型离线读取。状态在各 run 的
