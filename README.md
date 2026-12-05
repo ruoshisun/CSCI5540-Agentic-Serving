@@ -12,7 +12,7 @@ model download, TraceLab checkout, or GPU.
 1. Clone and set up the test environment.
 
    ```bash
-   git clone --branch codex/submission https://github.com/ruoshisun/CSCI5540-Agentic-Serving.git
+   git clone --branch submission https://github.com/ruoshisun/CSCI5540-Agentic-Serving.git
    cd CSCI5540-Agentic-Serving
    python3 -m venv .venv
    source .venv/bin/activate
