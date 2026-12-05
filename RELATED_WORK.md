@@ -10,7 +10,6 @@
 因此，更高优先级的请求到来时，立即抢占当前请求未必能降低整个系统的完成时间。
 
 已有研究已经考虑剩余长度、缓存占用、重计算、CPU 回载、分层存储和成本收益权衡。
-**不能把“现有工作只看 GPU prefix，尚无人考虑 DRAM 取回或驱逐”作为报告结论。**
 例如 Stream2LLM 比较重算和交换成本，CachedAttention 管理 DRAM/SSD 层次，
 TOPAS 联合评估任务推进、prefix 搬运和抢占成本。具体机制与引用见第 3、4 节。
 
@@ -19,7 +18,6 @@ TOPAS 联合评估任务推进、prefix 搬运和抢占成本。具体机制与�
 > 在长上下文、多轮 agent workload 中，能否结合 GPU/DRAM 当前可用 KV、有限容量下的
 > 驱逐风险、预计恢复时机，以及任务推进收益，决定现在是否抢占、抢占谁和何时恢复？
 
-这是候选研究问题。它与已有方法的差异及实际收益需要对照验证，尚不能宣称首次解决。
 
 ## 2 需要区分的决策与信息
 
@@ -213,19 +211,18 @@ Penelope 保留共享前缀，在其后的历史中优先移除较早片段、�
 
 ## 5 与我们现有基线的关系
 
-FastServe 的 skip-join MLFQ 利用 prefill 代价设置入队位置，并配合主动 KV 管理，
-不是完全忽略内存开销。Agentix 的 PLAS 基于 program 已获服务时间，完整系统也包含
+FastServe 的 skip-join MLFQ 利用 prefill 代价设置入队位置，并配合主动 KV 管理。
+Agentix 的 PLAS 基于 program 已获服务时间，完整系统也包含
 降低切换频率和改善 swap 的优化。
 [FastServe，NSDI 2026](https://www.usenix.org/system/files/nsdi26-wu-bingyang.pdf)、
 [Agentix，NSDI 2026](https://www.usenix.org/system/files/nsdi26-luo.pdf)
 
-本项目是在同一个 vLLM 后端中实现策略改编，未复现两篇论文的完整内存管理和传输系统。
-应把观测结论限定为本项目的 workload、实现和参数，避免写成对原系统的普遍否定。
+本项目将两种优先级规则接入同一 vLLM 后端，沿用 vLLM 的内存管理与传输路径。
 MLFQ/PLAS 的已获服务信号、oracle SRPT 的未来服务信息和 KV 恢复成本是不同信息。
 
 ### 原论文是否测过 switching overhead，怎样用于调度
 
-**测量与优化过，不能写成“忽略抢占成本”。** Agentix §6.5（正式PDF第13页，
+Agentix §6.5（正式PDF第13页，
 印刷页2454）的Fig.17报告Execution/Scheduler/Swap/Wait时间拆分；Fig.18报告swap
 操作数、累计swap时间和性能。Llama3.1-8B上的ShareGPT/LATS消融中，批量传输kernel
 最多减少18×操作数、降低3–7×swap时间，吞吐提高1.3×。这些是该消融设置的结果，
@@ -261,8 +258,7 @@ FastServe §4.1用prefill profiling设置skip-join、几何时间片与防饥饿
 同一空间可反复写入和驱逐，因此累计量可以超过容量。
 128 GiB 下完成 10 次回载，全部发生在抢占后恢复阶段。
 
-这些观察支持：**抢占次数不足以描述恢复成本；缓存状态与容量值得纳入分析。**
-它们尚不能证明：如果当时不抢占，整个系统就一定更快。需要运行替代决策作为对照。
+相近的抢占次数对应不同的恢复成本。可通过对照运行评估替代抢占决策的收益。
 
 ### 需要保留的解释边界
 
@@ -285,7 +281,7 @@ FastServe §4.1用prefill profiling设置skip-join、几何时间片与防饥饿
 
 ## 7 更精确模型的候选组成
 
-本节是待验证的建模方案，不是已经实现的算法，也不是上述任一论文的公式。
+本节提出待验证的恢复成本模型。
 
 ### 从当前命中转向恢复时的可用状态
 
@@ -355,8 +351,6 @@ TTFT、mean/P95 JCT、吞吐和公平性可能给出不同选择，需要先指�
 > 因此，我们关注长上下文 agent 中缓存驻留、替换行为与主动抢占决策的耦合，
 > 并提出结合实际命中状态和恢复风险进行成本收益比较的研究方向。
 
-若尚未完成新策略实验，应使用“提出方向、计划验证”，不能写成已经提高性能。
-若完成实验，应报告具体配置、相对基线、指标和重复次数，避免宣称所有 agent workload 都受益。
 
 ### 阅读与引用顺序
 
@@ -367,6 +361,4 @@ TTFT、mean/P95 JCT、吞吐和公平性可能给出不同选择，需要先指�
 - 多级存储与替换：Stream2LLM §4.3、CachedAttention、KVFlow、Penelope。
 
 会议论文按正式会议条目引用；预印本记录 arXiv 编号和使用的版本。
-现有 `references.bib` 已包含 FastServe、Agentix 等基线，本文件新增工作的引用信息需在正式
-报告采用时补入。不要将 SRF 的 2026 年内容标成 2024 年初版，也不要根据排版模板认定
-预印本已经被相应会议录用。
+现有 `references.bib` 收录了 FastServe、Agentix 等基线。

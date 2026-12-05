@@ -17,8 +17,8 @@ SVG and PDF versions are also available. Put the mode headings and explanations
 in the slide editor. Reveal the right panel after discussing the unexpected
 prompt-only result. Keep each panel at the same size when placing it on the slide.
 The previous combined [finding1_mean_jct.png](figures/finding1_mean_jct.png)
-remains available. The winning policy means the smallest **mean session completion
-time among these three policies**, not the best policy for every latency metric.
+remains available. Bold values mark the lowest mean session completion time
+for each mode.
 
 | Offload coverage | FCFS | MLFQ | PLAS |
 | --- | ---: | ---: | ---: |
@@ -59,9 +59,8 @@ Suggested slide takeaway:
 
 ### Wording of the default setting
 
-The verified default is **`offload_prompt_only=True` in the native
-OffloadingConnector of our vLLM 0.28.0 checkout**, not a claim that vLLM has no
-decode KV cache on the GPU. The offload scheduler caps the DRAM store frontier at
+The native OffloadingConnector in the pinned vLLM checkout defaults to
+`offload_prompt_only=True`. The offload scheduler caps the DRAM store frontier at
 `num_prompt_tokens` in that mode. The experiment launcher explicitly sets this
 option to `True` for the initial comparison and `False` for the rerun.
 
@@ -69,15 +68,12 @@ Source at the recorded vLLM revision `2cf0a6915ce544dc493a0990f2ea38d81601128a`:
 [offload specification](https://github.com/vllm-project/vllm/blob/2cf0a6915ce544dc493a0990f2ea38d81601128a/vllm/v1/kv_offload/base.py),
 [offload scheduler](https://github.com/vllm-project/vllm/blob/2cf0a6915ce544dc493a0990f2ea38d81601128a/vllm/distributed/kv_transfer/kv_connector/v1/offloading/scheduler.py),
 and [our launcher](../scripts/serve_experiment.py).
-Describe the result as an observed ranking reversal after enabling decode KV
-offload. It does not prove that decode recomputation alone caused the earlier
-ranking; instrumentation differs between modes, and prompt recomputation under
-PLAS stays near 1.2M tokens while batching also changes.
+PLAS prompt recomputation stays near 1.2M tokens across modes while mean
+batch size increases.
 
 **[finding1_workload_wall_time.png](figures/finding1_workload_wall_time.png)** is
 an alternative chart or a backup slide. For this metric, PLAS is 9.5% slower than
-FCFS with prompt-only offload and 9.7% faster with prompt + decode offload. Do not
-mix these percentages with the mean-session percentages.
+FCFS with prompt-only offload and 9.7% faster with prompt + decode offload.
 
 ## Finding 2: Preemption Introduces Recovery Work and Changes Batching
 
@@ -97,9 +93,6 @@ Suggested narration:
 > The policies also form different batches, even though the configured maximum is
 > always four calls. For PLAS, prompt recomputation stays near 1.2 million tokens
 > across the two modes, while the average batch grows from 2.37 to 3.05 calls.
-> So the ranking reversal cannot be explained simply by saying that full offload
-> eliminates prompt recomputation. We need to examine cache recovery and batching
-> together.
 
 Use **[finding2_full_offload_costs.png](figures/finding2_full_offload_costs.png)**
 as an alternative second slide or a Q&A backup. It adds measured preemption
@@ -121,7 +114,7 @@ explanation focused on two or three rows if using this table in the main talk.
 - Preemptions in the CSV and cost table are **total native request preemptions**
   in both modes. `policy_preemptions` separately counts priority-policy events.
   Prompt-only PLAS has 462 policy / 464 total, while prompt + decode has
-  419 policy / 422 total. Do not mix these two scopes in a cross-mode table.
+  419 policy / 422 total.
 - Recomputed prompt tokens count repeated execution of earlier prompt positions
   within the same call. Prompt includes any prior-round output present in that
   call's input. Generated-history tokens in the backup table instead refer to
@@ -145,11 +138,8 @@ explanation focused on two or three rows if using this table in the main talk.
   no participating call advances its computed-token or output high-water mark.
   It counts a batch window once, is not GPU idle time, and does not include every
   possible recovery cost.
-- These are single-run observations, without confidence intervals. Instrumentation
-  differs across modes; generated token strings can also differ across policies.
-  Counts support a mechanism discussion but do not isolate the causal contribution
-  of offload, batching, recovery, or queueing to the final runtime. In particular,
-  do not claim that the ranking reversal proves reduced prompt recomputation.
+- Each configuration has one run. Instrumentation differs across modes, and
+  generated token strings can vary across policies.
 
 ## Data and regeneration
 
@@ -182,8 +172,7 @@ It does not start experiments or contact a vLLM server.
 
 Both modes provide prompt recomputation, preemption counts, mean batch size, and
 DRAM traffic. Only prompt + decode has the new generated-history recovery counters
-and the GPU/DRAM admission breakdown. An omitted old value in an earlier exported
-CSV did not mean the raw native logs lacked DRAM metrics.
+and the GPU/DRAM admission breakdown.
 
 | PLAS metric | Prompt-only | Prompt + decode |
 | --- | ---: | ---: |
@@ -199,10 +188,7 @@ Two useful measurements for paired plots are **prompt recomputation** and **tota
 DRAM reads**, each comparing all three policies under both modes. Add the PLAS
 batch-size change as a short annotation. PLAS's total DRAM reads fall by 60.1%,
 but its prompt recomputation falls by only 1.4%, and its all-call no-progress
-windows increase. Thus, do not claim all forms of recovery cost decrease, or that
-we have measured a reduction in decode recomputation across modes. “Acceptable”
-means the observed end-to-end result beats FCFS despite the remaining overhead;
-it is not an independently measured universal preemption-cost threshold.
+windows increase.
 
 Possible slide takeaway:
 
@@ -222,6 +208,4 @@ Possible slide takeaway:
   time spent in each queue, and do not include later demotions or aging promotions.
 
 The key ranking reversal concerns **mean session completion time and workload
-wall time**. PLAS's median TTFT and TPOT already beat FCFS with prompt-only;
-do not say those metrics show the same reversal. Full metric values are in the
-report and committed CSV; no additional GPU experiment is needed to read them.
+wall time**. PLAS has lower median TTFT and TPOT than FCFS in both modes.

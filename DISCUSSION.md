@@ -1,8 +1,7 @@
-# 抢占什么时候值得：讨论、证据与报告写法
+# 抢占成本、调度参数与实验诊断
 
 更新：2026-11-30。用于课程报告和 Q&A；实验设置、完整数字和数据血缘以
 [REPORT.md](REPORT.md) 为准；论文机制与版本见 [RELATED_WORK.md](RELATED_WORK.md)。
-本文件记录已测现象、可能解释和待验证方向，不把讨论中的猜想写成实验结论。
 
 ## 1. 课题为什么重要，我们实际做了什么
 
@@ -10,19 +9,12 @@ LLM serving 调度同时影响用户等待和系统效率：用户关心整个 a
 系统关心 GPU 有多少执行转化为新进度。优先让短工作执行可以减少阻塞，但恢复被抢占
 请求所需的 KV 传输、重算和 batch 变化会影响收益。
 
-长上下文 agent 让这两方面更紧密地耦合：一个 session 有多次依赖调用；上下文通常很长；
-两次调用之间先发生暂停，后续调用再尝试复用历史。暂停不是因为复用缓存，复用也不是
-暂停的原因。暂停期间，历史 KV 可能留在 GPU、保存在 DRAM，或已被驱逐。
+长上下文 agent 在多次依赖调用之间等待工具返回。等待期间，历史 KV 可能留在 GPU、
+保存在 DRAM，或被驱逐。下一次调用会尝试复用仍驻留的历史。
 
 **项目贡献是复现与测量：** 在同一 vLLM 0.28.0 后端改编 FCFS、MLFQ、PLAS，另有两种
 oracle SRPT 参考；用真实编码 agent 的长度与工具等待元数据重放；改变 KV offload
 coverage，并做小规模容量对照；记录重算、传输、命中与 batching。
-尚未实现新的成本感知调度器，也没有完整复现 FastServe/Agentix 的系统优化。
-
-课堂可用定位：
-
-> We reproduce existing scheduling policies on vLLM with long-context agent
-> workloads, and examine when preemption pays off under different KV-cache settings.
 
 ## 2. 证据索引：哪些观点已经有数据
 
@@ -218,9 +210,7 @@ GPU/DRAM副本、预计驱逐和恢复成本，在线比较“继续执行 vs �
 > do not by themselves estimate the state-dependent cost of each preemption.
 > Our results motivate joint scheduling and hierarchical KV-cache management.
 
-多级队列、长时间片和multi-step减少切换频率属于启发式/执行优化；它们与当前缓存
-副本是否存活的直接估计互补。不能说“多级队列不足，所以原算法一定失败”，也不能把
-本项目未实现的原系统内存优化造成的差异全部归因于其priority rule。
+多级队列、长时间片和 multi-step 执行可减少切换频率，并可与缓存副本的存活估计结合。
 
 ## 9. 更精确的抢占成本收益模型：后续研究方向
 
@@ -229,16 +219,15 @@ GPU/DRAM副本、预计驱逐和恢复成本，在线比较“继续执行 vs �
 以及额外store是否会挤掉其他session将要使用的KV。未来可扩展SSD/远端，当前未测。
 
 收益要对应明确目标：TTFT改善、减少加权session JCT、提前完成call释放后继、或吞吐。
-不能把priority数值、token数和秒数直接相减。若预测完整替代执行路径的JCT，恢复代价
-已包含其中，不要再重复扣除。若使用局部收益代理，需要将成本转换到相同目标。
+若预测完整替代执行路径的 JCT，恢复代价已包含在预测中。若使用局部收益代理，
+先把收益和代价换算成同一目标的单位。
 
 一个合理的验证顺序是：现有PLAS → 固定最短保护 → KV大小代理 → GPU/DRAM当前命中
 估计 → 驱逐风险和预计恢复时间。固定backend/cache policy，逐项消融，最后才联合改
 cache eviction；记录模型误差、决策耗时、被禁止的抢占和延迟短任务的代价。
 同时保留防饥饿，避免大KV请求因“恢复贵”而长期占据GPU。
 
-相关工作已经覆盖成本代理、层次缓存和联合优化，不能宣称无人研究DRAM或首次co-design。
-我们的机会在于针对这个长上下文跨轮场景，验证哪些成本信息能改善具体决策。
+后续可验证哪些成本信息能改善长上下文跨轮场景中的抢占决策。
 完整候选模型、12组相关论文与版本见 [RELATED_WORK.md](RELATED_WORK.md)。
 
 ## 10. 答辩中优先讲清的限制

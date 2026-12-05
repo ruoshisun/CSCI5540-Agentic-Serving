@@ -359,9 +359,8 @@ CPU 存储不足会驱逐 idle、可驱逐且未被本次 store 保护的 blocks
 - `results/offload-all-gpu0-20261129-02`：完整 prompt+decode 及通过的验证。
 - `results/dram-sweep-gpu0-10s-20261129-01`：完整九组容量实验。
 
-早期 startup、Unicode/SSE、validation 中断/失败 run 也归档保留。主实验历史中存在用户
-明确要求先启动而记录的 `validation-override.json`；不能把它写成全部早期通用 validation
-gate 均通过。后来真实完成的全量对照及针对性修复验证分别报告。
+归档保留了早期 startup、Unicode/SSE 和 validation 中断记录。
+`validation-override.json` 记录了早期启动时跳过的验证。
 
 ## 9. 完整 prompt-only 结果
 
@@ -511,12 +510,8 @@ CPU 四请求微基准每步约 30.5μs，约 30ms 窗口的 0.10%。实际 GPU 
 | MLFQ 压力02 | 16 | 37 total preemptions | 144 | 7,044,333,568 | 3,008 | 0.113% |
 | PLAS 压力02 | 16 | 55 total preemptions | 148 | 8,231,321,600 | 3,088 | 0.114% |
 
-两种压力验证的未收齐 transfer tail 均为 0；prompt/history 重计算和 GPU hits 也已覆盖。
-计数器耗时不是严格吞吐 A/B：它未覆盖所有 dispatch/timer 成本。验证 gate 使用 2%
-上限防止显著干扰，不能把 gate 当作完整实验时刻均低于 2% 的证明。
-
-与旧 prompt-only 比较还存在**日志模式改变**，因此小幅性能差异不能全部归因于 offload。
-full offload 可能减少恢复计算，也可能增加 D2H、DRAM 占用与 LRU 逐出；没有预设它必然更快。
+两种压力验证的 transfer tail 均为 0，覆盖 prompt/history 重算和 GPU hits。
+表中比例只计采集代码的 CPU 耗时。prompt-only 与 prompt+decode 采用不同的采集方式。
 
 ### 11.3 三策略完整结果
 
@@ -532,8 +527,7 @@ full offload 可能减少恢复计算，也可能增加 D2H、DRAM 占用与 LRU
 
 PLAS 相对同模式 FCFS：mean JCT **−21.99%**，wall **−9.66%**。
 三种在线策略中，mean JCT/wall 的最佳者从 prompt-only 的 FCFS 变为 PLAS。
-**TTFT、TPOT 并没有发生相同的名次翻转**：prompt-only 时 PLAS 的这两项 median
-已经优于 FCFS，而 MLFQ 在两种模式下 median TTFT 都最低。不能说所有指标规律相同。
+两种模式下，PLAS 的 median TTFT 和 TPOT 均低于 FCFS，MLFQ 的 median TTFT 均最低。
 
 独立子图便于课堂逐步揭示，横纵轴一致；图中只比较三种在线策略，不包含两个 oracle：
 
@@ -578,9 +572,8 @@ FCFS 在显存不足时仍可触发内存抢占，不能将“任何 FCFS 运行
 resident tokens。FCFS 无 resume hits，但有 initial admission 和跨轮普通 prefix 复用。
 其累计 DRAM 驱逐 chunks 甚至比两种抢占策略多，因此驱逐量也不是抢占次数的替代指标。
 
-这些数据支持“MLFQ 的重复工作与恢复流量明显更多”；**不能把全部 DRAM read 当作
-抢占损失，也不能把全部 JCT 差额换算为抢占耗时**。传输可能与计算重叠，batch 内也
-可能同时存在恢复与有效推进。本项目未测得各因素对端到端差额的独立贡献。
+MLFQ 的重复工作与 DRAM 读取量均高于 PLAS。读取量也包含普通 prefix 回载，
+传输可以与计算重叠，同一 batch 也可同时执行恢复和新工作。
 
 ### 11.5 两种 offload coverage 的 PLAS 对照
 
@@ -594,12 +587,8 @@ resident tokens。FCFS 无 resume hits，但有 initial admission 和跨轮普�
 | 平均非空 batch calls | 2.367 | 3.045 |
 | 整 batch 无逻辑进度执行秒 | 6.868 | 15.076 |
 
-load 下降 **60.10%**、平均 batch 增加 **28.64%**，而重算 prompt 仅下降 **1.38%**；
-无进度执行窗口反而增加。不能写成“打开 decode offload 消除了重算”或“所有成本都下降”。
-旧模式没有生成历史重算计数，因此也不能量化其跨模式下降幅度。
-
-更保守的结论是：**KV offload coverage 改变了观测到的恢复行为、batching 与策略胜负。**
-单次实验与日志模式差异限制了因果解释；需要重复运行和分项消融才能确认各机制贡献。
+PLAS 的 DRAM load 下降 **60.10%**，平均 batch 增加 **28.64%**，prompt 重算下降
+**1.38%**，无进度执行窗口由 6.868s 增至 15.076s。旧模式的生成历史重算未采集。
 原始 telemetry、call-costs 和 session/request 表已展开到
 [prompt-and-decode](artifacts/readable/prompt-and-decode/)，六组可比指标及源文件哈希见
 [presentation evidence](presentation/data/evidence.json)。
@@ -610,9 +599,10 @@ load 下降 **60.10%**、平均 batch 增加 **28.64%**，而重算 prompt 仅�
 
 从当前 32 个中选择 depth≤32 的候选，seed=0，provider 等额、context-bin round-robin。
 5 Claude + 5 Codex，保留完整 119 rounds（短/中/长=3/4/3，context 四档=2/3/2/3），
-目标输出 44,678 tokens，最大 prompt+output 121,104。没有截断输出或 tool wait。
+目标输出 44,678 tokens，最大 prompt+output 121,104。按轮统计，prompt 长度
+（`prefix_len + input_len`）平均为 33,285 tokens，中位数为 25,071 tokens。
 Poisson λ=0.5/s、seed=1 重新生成一次到达，最后在 14.724s；九组共用这份 CSV。
-工具等待合计 50.575s，单次最大 10.056s。限制 depth 是缩短 pilot 的选择偏差，应明确报告。
+工具等待合计 50.575s，单次最大 10.056s。该子集的会话深度上限为 32 轮。
 
 ### 12.2 九组 factorial 对照
 
@@ -669,13 +659,11 @@ PLAS 的 mean JCT 在三个容量中均低于同容量 FCFS，但最短 wall 不
 | 128 | 120 | 0 | 4,113,928 | 255,928 | 4,040 | 10 |
 
 128 GiB 下的十次 load 都是抢占后恢复，initial-admission DRAM loads 为零。
-其抢占反而略少，**不是因为抢占更多才有回载**；数据与“大容量留住了可回载副本”一致。
-8/32 GiB 下有较多驱逐，恢复可能 GPU 命中或对 DRAM 缺失部分重算。
+128 GiB 的抢占次数略少，观测到的回载与更少的 DRAM 驱逐一致。
 
 PLAS 各档恢复 GPU prompt hits 约 1.69–1.85M，重算 prompt 仅 76–99；零 load 可以与
-很好的 GPU 复用共存，不能据此认定 connector 没工作。128 GiB 三策略均无 DRAM 驱逐。
+GPU prefix 复用共存。128 GiB 三策略均无 DRAM 驱逐。
 九组无进度整 batch 执行窗口均为零，计数采集耗时约执行窗口的 0.069–0.075%。
-当前记录不能逐块证明每次 miss 的成因；“不抢占会更快”仍需替代策略实测。
 
 ## 13. 指标口径与解释限制
 
@@ -699,40 +687,13 @@ PLAS 各档恢复 GPU prompt hits 约 1.69–1.85M，重算 prompt 仅 76–99�
 
 ### 14.1 在任意机器离线看结果
 
-直接查看 `artifacts/readable/` 的 CSV/JSON/PNG/PDF，不需要 GPU、vLLM 或模型。
-需要原始日志时，先按下一节 restore。只跑数据/脚本检查：
-
-```bash
-python3 scripts/archive_results.py verify
-python3 scripts/validate_replay_workload.py \
-  --trace workloads/tracelab_128k_32s_seed0.csv \
-  --manifest workloads/tracelab_128k_32s_seed0.manifest.json --max-model-len 131072
-python3 -m unittest discover -s tests -p test_dram_sweep.py -v
-```
-
-含真实 vLLM scheduler 的 CPU 测试使用本机现有环境：
-
-```bash
-UV_CACHE_DIR=/tmp/agentic-uv-cache VLLM_CACHE_ROOT=/tmp/agentic-vllm-cache \
-VLLM_TARGET_DEVICE=cpu /snap/astral-uv/current/bin/uv run --no-project -- \
-  /mnt/data2/rssun/work/kvsim_env/bin/python -m unittest discover -s tests -v
-```
-
-已有验证记录：PLAS 修复阶段58项、aggregate telemetry阶段64项完整CPU测试；DRAM准备
-新增6项和16项 supervisor 回归通过。CPU scheduler tests 使用合成 runner outputs，
-不能替代真实 GPU 执行；具体历史日志已归档。
+查看 `artifacts/readable/` 的 CSV/JSON/PNG/PDF，或按 [README](README.md)
+验证 workload、恢复 FCFS 原始 replay 并重算指标。历史回归日志随原始实验归档。
 
 ### 14.2 容量 sweep 的历史启动方法（当前实验已完成）
 
-预览不访问 GPU、不起 daemon：`python3 scripts/launch_dram_sweep.py`。
-只有需要重新实验时，才在服务器显式运行：
-
-```bash
-UV_CACHE_DIR=/mnt/data2/rssun/CSCI5540-Agentic-Serving/results/uv-cache \
-/snap/astral-uv/current/bin/uv run --no-project -- \
-/mnt/data2/rssun/work/kvsim_env/bin/python scripts/launch_dram_sweep.py \
-  --run --output results/dram-sweep-gpu0-10s-01
-```
+按 [GPU 复现指南](reproducibility/GPU.md) 配置 vLLM 和模型，再从本机完成的
+prompt+decode run 生成 sweep 计划。默认配置记录原服务器的实验路径。
 
 监督器 detached，stdin关闭、输出写文件、忽略SIGHUP，模型离线读取。状态在各 run 的
 `status.json` / `supervisor.log`。如用户需要停止，在目标 run 目录创建 STOP；脚本仅清理
@@ -796,18 +757,7 @@ python3 scripts/archive_results.py export
 python3 scripts/archive_results.py verify
 ```
 
-新 snapshot 复用已有 objects，保留旧 snapshot，不重写原实验；之后需更新本文的日期、
-状态与表格，再 commit/push。**仅 commit 未 push 不能保证从 GitHub 获取。**
-本次整理未自动执行 add/commit/push。
+新快照复用已有对象并保留旧快照。发布新快照时同步更新汇总表和日期。
 
-### 15.3 文档合并与保留范围
-
-以下中间说明已合并后从工作区删除：`fcfs_replay_dry_run.md`、
-`tracelab_workload_analysis.md`、`scheduling_implementation.md`、`offload_experiments.md`、
-`dram_capacity_experiments.md`。原文同时保存在本次归档，可按文件名前缀恢复。
-保留 `README.md` 作为入口、本总报告、proposal 源码/PDF、文献、所有实验代码和测试。
-新增 [DISCUSSION.md](DISCUSSION.md) 保存机制讨论、参数与答辩边界；
-[RELATED_WORK.md](RELATED_WORK.md) 保存相关工作；[presentation/](presentation/README.md)
-保存独立子图、精确数据与讲解建议。上述文档均纳入本次建议提交。
 服务器 `results/` 原始目录不删除。后续论文报告应优先引用完整对照与明确的设置，不把
 早期失败、短变体、运行中数据或计划混成同一张性能表。
